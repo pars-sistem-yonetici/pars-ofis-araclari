@@ -4,6 +4,20 @@ Ofis yazılımlarını listeleyen, arayan ve indirme kuyruğuna ekleyen bir masa
 uygulaması arayüzü. Önceki HTML prototipinin Qt 6 Widgets sürümüdür; Office Tool Plus
 benzeri dağıtım, lisans ve araç sayfalarını içerir.
 
+## Ekran görüntüleri
+
+| Katalog | Koyu tema |
+|---|---|
+| ![Katalog](docs/screenshots/catalog-light.png) | ![Koyu tema](docs/screenshots/catalog-dark.png) |
+
+| Dağıtım | ISO indir |
+|---|---|
+| ![Dağıtım](docs/screenshots/deploy-light.png) | ![ISO](docs/screenshots/iso-light.png) |
+
+| Lisanslar | Ayarlar |
+|---|---|
+| ![Lisanslar](docs/screenshots/licenses-light.png) | ![Ayarlar](docs/screenshots/settings-light.png) |
+
 ## Özellikler
 
 - **Katalog:** 12 ofis programı, 3 kategori, Türkçe karakterlere toleranslı arama,
@@ -91,3 +105,8 @@ diye snapshot modu örnek indirmeler ekler.
 - Program listesi `ProgramModel` kurucusundaki `m_programs` dizisinden düzenlenir;
   doğrudan indirme bağlantıları `downloadUrlFor()` içindedir.
 - Tema seçimi ve pencere geometrisi `QSettings` ile saklanır.
+
+## Lisans
+
+MIT lisansı ile yayınlanmıştır; ayrıntılar için [LICENSE](LICENSE) dosyasına bak.
+Program adları ve logolar ilgili sahiplerinin ticari markalarıdır.
