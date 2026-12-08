@@ -6,17 +6,17 @@ benzeri dağıtım, lisans ve araç sayfalarını içerir.
 
 ## Ekran görüntüleri
 
-| Katalog | Koyu tema |
+| Katalog | Dağıtım |
 |---|---|
-| ![Katalog](docs/screenshots/catalog-light.png) | ![Koyu tema](docs/screenshots/catalog-dark.png) |
+| ![Katalog](docs/screenshots/catalog.png) | ![Dağıtım](docs/screenshots/deploy.png) |
 
-| Dağıtım | ISO indir |
+| ISO indir | Lisanslar |
 |---|---|
-| ![Dağıtım](docs/screenshots/deploy-light.png) | ![ISO](docs/screenshots/iso-light.png) |
+| ![ISO indir](docs/screenshots/iso.png) | ![Lisanslar](docs/screenshots/licenses.png) |
 
-| Lisanslar | Ayarlar |
+| Araçlar | Ayarlar |
 |---|---|
-| ![Lisanslar](docs/screenshots/licenses-light.png) | ![Ayarlar](docs/screenshots/settings-light.png) |
+| ![Araçlar](docs/screenshots/tools.png) | ![Ayarlar](docs/screenshots/settings.png) |
 
 ## Özellikler
 
