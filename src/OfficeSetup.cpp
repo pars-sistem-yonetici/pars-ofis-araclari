@@ -1,0 +1,238 @@
+#include "OfficeSetup.h"
+
+#include "DownloadManager.h"
+#include "OfficeProducts.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QUrl>
+
+using namespace Qt::StringLiterals;
+
+namespace {
+
+QString findExistingTool()
+{
+    const QDir dir(DownloadManager::downloadDirectory());
+    const QFileInfoList files = dir.entryInfoList({ u"officedeploymenttool*.exe"_s },
+                                                  QDir::Files, QDir::Name);
+    return files.isEmpty() ? QString() : files.constFirst().absoluteFilePath();
+}
+
+QString findOscdimg()
+{
+    const QString fromPath = QStandardPaths::findExecutable(u"oscdimg.exe"_s);
+    if (!fromPath.isEmpty())
+        return fromPath;
+    const QString programFilesX86 = qEnvironmentVariable("ProgramFiles(x86)");
+    const QString candidate = programFilesX86
+        + u"/Windows Kits/10/Assessment and Deployment Kit/Deployment Tools/amd64/Oscdimg/oscdimg.exe"_s;
+    return QFileInfo::exists(candidate) ? candidate : QString();
+}
+
+} // namespace
+
+OfficeSetup::OfficeSetup(QObject *parent)
+    : QObject(parent)
+    , m_downloader(new DownloadManager(this))
+{
+    m_workDir = DownloadManager::downloadDirectory() + u"/OfficeSetup"_s;
+
+    connect(m_downloader, &DownloadManager::finished, this, [this](const QString &, const QString &path) {
+        m_odtPath = path;
+        extractDeploymentTool();
+    });
+    connect(m_downloader, &DownloadManager::stateChanged, this,
+            [this](const QString &, DownloadManager::State state, const QString &message) {
+                if (state == DownloadManager::State::Failed)
+                    finish(false, tr("Office Deployment Tool indirilemedi: %1").arg(message));
+            });
+}
+
+QString OfficeSetup::oscdimgPath() const
+{
+    return findOscdimg();
+}
+
+void OfficeSetup::start(const QString &configurationXml, bool installAfterDownload)
+{
+    if (m_running)
+        return;
+    m_running = true;
+    m_cancelled = false;
+    m_install = installAfterDownload;
+    QDir().mkpath(m_workDir);
+
+    m_configPath = m_workDir + u"/configuration.xml"_s;
+    QFile file(m_configPath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        finish(false, tr("Yapılandırma yazılamadı: %1").arg(file.errorString()));
+        return;
+    }
+    file.write(configurationXml.toUtf8());
+    file.close();
+
+    ensureDeploymentTool();
+}
+
+void OfficeSetup::ensureDeploymentTool()
+{
+    m_odtPath = findExistingTool();
+    if (!m_odtPath.isEmpty()) {
+        emit log(tr("Mevcut Office Deployment Tool kullanılıyor: %1").arg(QDir::toNativeSeparators(m_odtPath)));
+        extractDeploymentTool();
+        return;
+    }
+    emit log(tr("Office Deployment Tool indiriliyor…"));
+    emit progress(-1);
+    m_downloader->start(u"odt"_s, u"Office Deployment Tool"_s, QUrl(officeDeploymentToolUrl()));
+}
+
+void OfficeSetup::extractDeploymentTool()
+{
+    m_setupPath = m_workDir + u"/setup.exe"_s;
+    if (QFileInfo::exists(m_setupPath)) {
+        runDownload();
+        return;
+    }
+    emit log(tr("Office Deployment Tool açılıyor…"));
+
+    auto *process = new QProcess(this);
+    m_process = process;
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
+        m_process = nullptr;
+        process->deleteLater();
+        if (m_cancelled) {
+            finish(false, tr("İptal edildi"));
+            return;
+        }
+        if (code != 0 || !QFileInfo::exists(m_setupPath)) {
+            finish(false, tr("Office Deployment Tool açılamadı (kod %1)").arg(code));
+            return;
+        }
+        runDownload();
+    });
+    process->start(m_odtPath, { u"/extract:"_s + QDir::toNativeSeparators(m_workDir), u"/quiet"_s });
+}
+
+void OfficeSetup::runDownload()
+{
+    emit log(tr("Office kurulum dosyaları indiriliyor; bu birkaç GB tutabilir…"));
+    emit progress(0);
+
+    auto *process = new QProcess(this);
+    m_process = process;
+    process->setWorkingDirectory(m_workDir);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+
+    connect(process, &QProcess::readyRead, this, [this, process] {
+        appendLog(QString::fromLocal8Bit(process->readAll()));
+    });
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
+        m_process = nullptr;
+        process->deleteLater();
+        if (m_cancelled) {
+            finish(false, tr("İptal edildi"));
+            return;
+        }
+        if (code == 0) {
+            m_hasPayload = true;
+            if (m_install) {
+                runInstall();
+                return;
+            }
+            finish(true, tr("Office kurulum dosyaları indirildi: %1").arg(QDir::toNativeSeparators(m_workDir)));
+        } else {
+            finish(false, tr("Office indirmesi başarısız oldu (kod %1)").arg(code));
+        }
+    });
+    process->start(m_setupPath, { u"/download"_s, m_configPath });
+}
+
+void OfficeSetup::runInstall()
+{
+    emit log(tr("Office kuruluyor… Yönetici izni istenebilir."));
+    emit progress(-1);
+
+    auto *process = new QProcess(this);
+    m_process = process;
+    process->setWorkingDirectory(m_workDir);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+
+    connect(process, &QProcess::readyRead, this, [this, process] {
+        appendLog(QString::fromLocal8Bit(process->readAll()));
+    });
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
+        m_process = nullptr;
+        process->deleteLater();
+        if (m_cancelled) {
+            finish(false, tr("İptal edildi"));
+            return;
+        }
+        finish(code == 0, code == 0 ? tr("Office kurulumu tamamlandı")
+                                    : tr("Office kurulumu başarısız oldu (kod %1)").arg(code));
+    });
+    process->start(m_setupPath, { u"/configure"_s, m_configPath });
+}
+
+void OfficeSetup::appendLog(const QString &text)
+{
+    const QString trimmed = text.trimmed();
+    if (!trimmed.isEmpty())
+        emit log(trimmed);
+
+    static const QRegularExpression percent(u"(\\d{1,3})%"_s);
+    auto it = percent.globalMatch(text);
+    int last = -1;
+    while (it.hasNext())
+        last = it.next().captured(1).toInt();
+    if (last >= 0)
+        emit progress(qBound(0, last, 100));
+}
+
+void OfficeSetup::cancel()
+{
+    if (!m_running)
+        return;
+    m_cancelled = true;
+    if (m_process) {
+        m_process->kill();
+        return;
+    }
+    if (m_downloader->contains(u"odt"_s))
+        m_downloader->cancel(u"odt"_s);
+    finish(false, tr("İptal edildi"));
+}
+
+bool OfficeSetup::createIso(const QString &isoPath)
+{
+    const QString oscdimg = findOscdimg();
+    if (oscdimg.isEmpty() || !m_hasPayload)
+        return false;
+
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
+        emit isoFinished(code == 0,
+                         code == 0 ? tr("ISO oluşturuldu") : tr("ISO oluşturulamadı (kod %1)").arg(code));
+        process->deleteLater();
+    });
+    process->start(oscdimg, { u"-m"_s, u"-o"_s, u"-u2"_s, u"-udfver102"_s,
+                              u"-lPARS_OFFICE"_s,
+                              QDir::toNativeSeparators(m_workDir),
+                              QDir::toNativeSeparators(isoPath) });
+    return true;
+}
+
+void OfficeSetup::finish(bool success, const QString &message)
+{
+    if (!m_running)
+        return;
+    m_running = false;
+    emit log(message);
+    emit finished(success, message);
+}

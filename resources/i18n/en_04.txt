@@ -1,0 +1,102 @@
+Tüm dosyalar (*.*)	All files (*.*)
+Tüm kurulumlar tamamlandı.	All installations finished.
+Tümü	All
+Tümünü duraklat	Pause all
+Tümünü sürdür	Resume all
+Türkçe	Turkish
+Ukraynaca	Ukrainian
+Uygulama	Application
+Uygulama güncel (%1).	The application is up to date (%1).
+Uygulama sistem temasını izler; buradan sabitleyebilirsin.	The application follows the system theme; you can pin it here.
+Uygulamadan çık	Quit the application
+Uygulamalar:	Applications:
+Uzak katalog	Remote catalog
+Visio Professional 2021	Visio Professional 2021
+Visio Professional 2024	Visio Professional 2024
+Windows kayıt defterinde bulunan Office bileşenleri.	Office components found in the Windows registry.
+Word, Excel ve PowerPoint dosyalarını PDF’e çevirir (kurulu Office gerekir).	Converts Word, Excel and PowerPoint files to PDF (requires Office to be installed).
+XML dosyası (*.xml)	XML file (*.xml)
+XML içinde Office ürünü bulunamadı.	No Office product found in the XML.
+XML olarak kaydet…	Save as XML…
+XML panoya kopyalandı	XML copied to the clipboard
+XML’den yükle…	Load from XML…
+XML’i kopyala	Copy XML
+Yalnızca sahip olduğun lisansları yönet. Etkinleştirme ve lisans değişikliği için Microsoft’un kendi araçlarını kullan.	Only manage licences you own. Use Microsoft's own tools for activation and licence changes.
+Yapılandırma	Configuration
+Yapılandırma dosyasını aç	Open the configuration file
+Yapılandırma kaydedildi: %1	Configuration saved: %1
+Yapılandırma okunamadı	Could not read the configuration
+Yapılandırma yazılamadı: %1	Could not write the configuration: %1
+Yapılandırma yüklendi: %1	Configuration loaded: %1
+Yapılandırmayı kaydet	Save configuration
+Yardımcı Araçlar	Utility tools
+Yarı Yıllık Kurumsal	Semi-Annual Enterprise
+Yarı Yıllık Kurumsal (Önizleme)	Semi-Annual Enterprise (Preview)
+Yazılamadı	Could not write
+Yeni sürüm indirildi. Uygulama kapanıp güncellenecek. Devam edilsin mi?	The new version has been downloaded. The application will close and update itself. Continue?
+Yeni sürüm: %1	New version: %1
+Yenile	Refresh
+Yüklü	Installed
+Yüklü değil	Not installed
+kms.sirket.local	kms.company.local
+ospp.vbs bulunamadı; lisans ayrıntıları okunamıyor.	ospp.vbs not found; licence details cannot be read.
+ospp.vbs üzerinden okunan lisans durumları.	Licence status read through ospp.vbs.
+v1.0.0 · arayüz prototipi	v1.0.0 · interface prototype
+winget ile kur	Install with winget
+winget ile kurulum	winget installation
+winget install --id %1	winget install --id %1
+Çince (Basitleştirilmiş)	Chinese (Simplified)
+Çince (Geleneksel)	Chinese (Traditional)
+Çıktı klasörünü seç	Choose the output folder
+Çıktı klasörü…	Output folder…
+Çıkış	Exit
+Önce bildirim adresini gir.	Enter the manifest address first.
+Önce bir KMS sunucusu gir.	Enter a KMS server first.
+Önce bir adres gir.	Enter an address first.
+Önce kurulum dosyalarını indir ve oscdimg’nin kurulu olduğundan emin ol.	Download the installation files first and make sure oscdimg is installed.
+Önce var olan bir dosya seç.	Choose an existing file first.
+Önceki Office sürümlerini kaldır	Remove previous Office versions
+Önerilen	Recommended
+Ürün anahtarı sonu: %1	Product key ending: %1
+Ürün ve uygulamalar	Product and applications
+Ürün:	Product:
+İndir	Download
+İndir ve kur	Download and install
+İndirildi: %1	Downloaded: %1
+İndirilen dosya geçerli bir uygulama değil.	The downloaded file is not a valid application.
+İndirilen dosyayı klasörde göster	Show the downloaded file in its folder
+İndirilen dosyayı çalıştır	Run the downloaded file
+İndiriliyor	Downloading
+İndiriliyor…	Downloading…
+İndirme bağlantısı sağlayıcıya göre değişir.	The download link depends on the provider.
+İndirme bağlantısı:	Download link:
+İndirme geçmişi temizlendi	Download history cleared
+İndirme günlüğü burada görünecek.	The download log will appear here.
+İndirme iptal edildi	Download cancelled
+İndirme kaydını listeden kaldır	Remove the download entry from the list
+İndirme klasörü	Download folder
+İndirme klasörünü aç	Open the download folder
+İndirme panelini daralt	Collapse the download panel
+İndirme panelini genişlet	Expand the download panel
+İndirme seçenekleri	Download options
+İndirme tamamlandı	Download completed
+İndirme özeti	Download summary
+İndirmeler	Downloads
+İndirmeler İndirilenler/Pars Ofis Araçları klasörüne kaydedilir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır.	Downloads are saved to Downloads/Pars Ofis Araçları; programs without a direct link open their official download page.
+İndirmeyi duraklat	Pause the download
+İndirmeyi sürdür	Resume the download
+İngilizce (ABD)	English (United States)
+İngilizce (Birleşik Krallık)	English (United Kingdom)
+İptal	Cancel
+İptal edildi	Cancelled
+İptal et	Cancel
+İsme göre (A–Z)	Name (A–Z)
+İspanyolca	Spanish
+İtalyanca	Italian
+İçe aktar…	Import…
+Açık kaynak	Open source
+Ücretsiz	Free
+Abonelik	Subscription
+Toplu lisans	Volume licence
+Arayüz dili	Interface language
+Dil seçilince arayüz yeniden kurulur.	The interface is rebuilt when the language is selected.

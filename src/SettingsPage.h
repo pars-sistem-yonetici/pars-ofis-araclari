@@ -1,0 +1,22 @@
+#pragma once
+
+#include <QWidget>
+
+class QComboBox;
+
+// Appearance, folders, about and quit: everything the old menu bar offered,
+// plus the application settings, in one page at the bottom of the navigation.
+class SettingsPage : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit SettingsPage(QWidget *parent = nullptr);
+
+signals:
+    void statusMessage(const QString &message);
+    void remoteCatalogUpdated();
+    void updateRequested(const QString &url, const QString &version);
+
+private:
+    QComboBox *m_theme = nullptr;
+};

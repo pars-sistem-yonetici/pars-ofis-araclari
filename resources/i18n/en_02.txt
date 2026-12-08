@@ -1,0 +1,96 @@
+Görünüm, klasörler ve uygulama hakkında.	Appearance, folders and the application.
+Göster	Show
+Gözat…	Browse…
+Güncel Kanal	Current Channel
+Güncelleme	Update
+Güncelleme %1	Update %1
+Güncelleme betiği yazılamadı.	Could not write the update script.
+Güncelleme kanalı:	Update channel:
+Güncelleme var	Update available
+Güncellemeler	Updates
+Güncellemeleri kontrol et	Check for updates
+Hakkında	About
+Hangi Office sürümü ve uygulamaları kurulacak?	Which Office version and applications will be installed?
+Hangi Office sürümü, mimari ve dil indirilecek?	Which Office version, architecture and language will be downloaded?
+Hazır	Ready
+Henüz dosya seçilmedi. Çıktı: %1	No files selected yet. Output: %1
+Henüz hesaplanmadı.	Not computed yet.
+Henüz tamamlanan indirme yok.	No completed downloads yet.
+Hesaplanıyor…	Computing…
+Hintçe	Hindi
+Hollandaca	Dutch
+ISO dosyası (*.iso)	ISO image (*.iso)
+ISO dosyası, indirilen kurulum dosyalarından Microsoft’un oscdimg aracıyla oluşturulur; hazırlık klasörü gerekli configuration.xml ve adımları içerir.	The ISO is built from the downloaded installation files with Microsoft's oscdimg; the preparation folder contains the configuration.xml and the steps.
+ISO dosyasını kaydet	Save the ISO file
+ISO hazır	ISO ready
+ISO hazırlık klasörü oluşturuldu: %1	ISO preparation folder created: %1
+ISO hazırlık klasörünü seç	Choose the ISO preparation folder
+ISO hazırlık klasörü…	ISO preparation folder…
+ISO indir	Download ISO
+ISO indir sayfasında dil ve mimari hazır	Language and architecture are ready on the Download ISO page
+ISO indirmesi için yapılandırma XML’i	Configuration XML for the ISO download
+ISO için oscdimg hazır: %1	oscdimg is ready for the ISO: %1
+ISO kaynağı	ISO source
+ISO oluşturmak için Windows ADK (oscdimg) gerekir.	Creating an ISO requires the Windows ADK (oscdimg).
+ISO oluşturulamadı	Could not create the ISO
+ISO oluşturulamadı (kod %1)	Could not create the ISO (code %1)
+ISO oluşturuldu	ISO created
+ISO oluştur…	Create ISO…
+JSON dosyası (*.json)	JSON file (*.json)
+Japonca	Japanese
+KMS sunucusu	KMS server
+KMS testi	KMS test
+Kalıcı Kurumsal 2019	Perpetual Enterprise 2019
+Kalıcı Kurumsal 2021	Perpetual Enterprise 2021
+Kalıcı Kurumsal 2024	Perpetual Enterprise 2024
+Kanal gerekmiyor	No channel needed
+Kanal: %1	Channel: %1
+Kapat	Close
+Katalog	Catalog
+Kataloğu güncelle	Update catalog
+Kategori:	Category:
+Kaydedilemedi	Could not save
+Kaydedilmiş tüm uygulama ayarları silinsin mi?	Delete all saved application settings?
+Kaydet…	Save…
+Kayıt defterinde kurulu Office ürünü bulunamadı.	No installed Office product found in the registry.
+Kitaplık	Library
+Klasör yazılamadı	Could not write to the folder
+Klasörde göster	Show in folder
+Klasörü aç	Open folder
+Komut ara…	Search commands…
+Komut paleti	Command palette
+Kontrol ediliyor…	Checking…
+Kopyala	Copy
+Korece	Korean
+Koyu	Dark
+Koyu tema	Dark theme
+Kur	Install
+Kurulu Office ürünleri	Installed Office products
+Kurulu Office ürünleri ve lisans durumu. Bu sayfa yalnızca okur; hiçbir şeyi etkinleştirmez veya değiştirmez.	Installed Office products and licence status. This page only reads; it never activates or changes anything.
+Kurulum ayarları	Installation settings
+Kurulum dili	Installation language
+Kurulum dosyalarını doğrula, görünümü ayarla ve resmi Office araçlarına ulaş.	Verify installers, adjust the appearance and reach the official Office tools.
+Kurulum dosyalarını indir	Download installation files
+Kurulum dosyasını seç	Choose the installer
+Kurulum dosyasını seç…	Choose the installer…
+Kurulum mimarisi	Installation architecture
+Küçült	Minimize
+Lehçe	Polish
+Lisans sorgusu başarısız: %1	Licence query failed: %1
+Lisanslar	Licences
+Lisanslar (OSPP)	Licences (OSPP)
+Lisanslar sorgulanıyor…	Querying licences…
+Listede winget paketi olan program yok	No program in the list has a winget package
+Listeden kaldır	Remove from list
+Listelenen programlardan doğrudan bağlantısı olanları indir	Download the listed programs that have a direct link
+Listelenen programları winget ile sırayla kur	Install the listed programs one by one with winget
+Mevcut Office Deployment Tool kullanılıyor: %1	Using the existing Office Deployment Tool: %1
+Microsoft 365 Kurumsal	Microsoft 365 Enterprise
+Microsoft 365 İş	Microsoft 365 Business
+Microsoft Office	Microsoft Office
+Microsoft Office kurulum dosyalarını indirip ISO oluşturmak için hazırla.	Prepare to download Microsoft Office installation files and create an ISO.
+Mimari, dil ve kurulum davranışı.	Architecture, language and installation behaviour.
+Mimari:	Architecture:
+ODT sayfasını aç	Open the ODT page
+ODT’yi indir	Download the ODT
+Office %1 (%2)	Office %1 (%2)

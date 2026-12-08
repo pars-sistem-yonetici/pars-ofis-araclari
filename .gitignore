@@ -1,0 +1,8 @@
+﻿build/
+cmake-build-*/
+*.user
+*.pro.user
+*.o
+*.obj
+*.exe
+*.dll

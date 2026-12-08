@@ -1,0 +1,96 @@
+Office 2016 Professional Plus	Office 2016 Professional Plus
+Office 2019 Professional Plus	Office 2019 Professional Plus
+Office 2019 Standard	Office 2019 Standard
+Office 2021 Professional Plus	Office 2021 Professional Plus
+Office 2021 Standard	Office 2021 Standard
+Office 2024 Professional Plus	Office 2024 Professional Plus
+Office 2024 Standard	Office 2024 Standard
+Office Deployment Tool	Office Deployment Tool
+Office Deployment Tool (setup.exe)	Office Deployment Tool (setup.exe)
+Office Deployment Tool açılamadı (kod %1)	Could not extract the Office Deployment Tool (code %1)
+Office Deployment Tool açılıyor…	Extracting the Office Deployment Tool…
+Office Deployment Tool indirilemedi: %1	Could not download the Office Deployment Tool: %1
+Office Deployment Tool indiriliyor…	Downloading the Office Deployment Tool…
+Office Deployment Tool indirme kuyruğuna eklendi	Office Deployment Tool added to the download queue
+Office Deployment Tool indirme listesine eklendi	Office Deployment Tool added to the download list
+Office araçları	Office tools
+Office açılmıyor veya normal yolla kaldırılamıyorsa Microsoft’un SaRA aracı en güvenilir yoldur.	If Office will not open or cannot be uninstalled normally, Microsoft's SaRA tool is the most reliable route.
+Office belgeleri (*.doc *.docx *.rtf *.txt *.odt *.xls *.xlsx *.xlsm *.csv *.ods *.ppt *.pptx *.pps *.ppsx *.odp)	Office documents (*.doc *.docx *.rtf *.txt *.odt *.xls *.xlsx *.xlsm *.csv *.ods *.ppt *.pptx *.pps *.ppsx *.odp)
+Office bilgileri yenilendi	Office information refreshed
+Office dağıtım ve indirme	Office deployment and downloads
+Office dağıtımı ve sorun giderme için Microsoft’un kendi araçları.	Microsoft's own tools for Office deployment and troubleshooting.
+Office etkinleştirme yardımı	Office activation help
+Office güncelleme kanalı	Office update channel
+Office indirmesi başarısız oldu (kod %1)	Office download failed (code %1)
+Office kurulum dosyaları indirildi: %1	Office installation files downloaded: %1
+Office kurulum dosyaları indirilip kurulacak. İndirme birkaç GB tutabilir ve yönetici izni istenebilir. Devam edilsin mi?	Office installation files will be downloaded and installed. The download can be several GB and may ask for administrator permission. Continue?
+Office kurulum dosyaları indiriliyor; bu birkaç GB tutabilir…	Downloading Office installation files; this can take several GB…
+Office kurulum yapılandırmasını hazırla, XML olarak dışa aktar veya indirme kuyruğuna ekle.	Prepare an Office installation configuration, export it as XML or add it to the download queue.
+Office kurulumu	Office installation
+Office kurulumu başarısız oldu (kod %1)	Office installation failed (code %1)
+Office kurulumu tamamlandı	Office installation finished
+Office kuruluyor… Yönetici izni istenebilir.	Installing Office… Administrator permission may be required.
+Office onarımı	Office repair
+Ofis Paketleri	Office suites
+Ofis yazılımları	Office software
+Oluşturulan yapılandırma XML’i	Generated configuration XML
+Otomatik güncellemeleri kapat	Turn off automatic updates
+PDF ve Belgeler	PDF and Documents
+PDF’e dönüştür	Convert to PDF
+Pars Ofis Araçları	Pars Ofis Araçları
+Pars Ofis Araçları, Office dağıtımı ve indirme için bir arayüz prototipi.	Pars Ofis Araçları is an interface prototype for Office deployment and downloads.
+Paylaşımlı bilgisayar etkinleştirmesi	Shared computer activation
+Pencere konumu, tema ve son kullanılan ayarları temizle.	Clear the window position, theme and recently used settings.
+Platformlar	Platforms
+Portekizce	Portuguese
+Portekizce (Brezilya)	Portuguese (Brazil)
+Profil adı:	Profile name:
+Profil kaydedildi: %1	Profile saved: %1
+Profil seç…	Choose a profile…
+Profil silindi: %1	Profile deleted: %1
+Profil yüklendi: %1	Profile loaded: %1
+Profil yüklenemedi: %1	Could not load the profile: %1
+Profil:	Profile:
+Profili kaydet	Save profile
+Program ara	Search programs
+Program ekle	Add program
+Program kataloğa eklendi	Program added to the catalog
+Program listesi	Program list
+Program seçilmedi	No program selected
+Project Professional 2021	Project Professional 2021
+Project Professional 2024	Project Professional 2024
+Resmi araçlar	Official tools
+Resmi site	Official site
+Resmi site:	Official site:
+Rusça	Russian
+SHA-256 doğrulandı: %1	SHA-256 verified: %1
+SHA-256 hesapla	Compute SHA-256
+SHA-256 hesaplandı	SHA-256 computed
+SHA-256 uyuşmuyor	SHA-256 does not match
+SHA-256 özeti panoya kopyalandı	SHA-256 digest copied to the clipboard
+SHA-256:	SHA-256:
+SHA-256: %1	SHA-256: %1
+SaRA aracını aç	Open the SaRA tool
+Seçenekler:	Options:
+Seçili ürün ve dil için Microsoft’un ODT aracıyla gerçek indirme. Birkaç GB tutabilir.	A real download for the selected product and language through Microsoft's ODT. It can take several GB.
+Sil	Delete
+Sistem gereksinimleri	System requirements
+Sistem teması	System theme
+Sistemi izle	Follow system
+Son güncelleme	Last updated
+Son indirmeler	Recent downloads
+Sonuç bulunamadı	No results found
+Sürdür	Resume
+Sürüm	Version
+Sürüm %1	Version %1
+Sürüm %1 indirilsin mi?\n\n%2	Download version %1?\n\n%2
+Sürüm bilinmiyor	Unknown version
+Sıralama	Sort
+Tamamlanan indirmeler. Bir kayda çift tıklayınca klasörü açılır.	Completed downloads. Double-click an entry to open its folder.
+Tamamlandı	Completed
+Tema	Theme
+Tema, pencere ve son kullanılan ayarları bir dosyaya aktar veya geri yükle.	Export the theme, window and recently used settings to a file, or restore them.
+Temizle	Clear
+Toplu indir	Download all
+Toplu kur	Install all
+Toplu kurulum	Bulk installation

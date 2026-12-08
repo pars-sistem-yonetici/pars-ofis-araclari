@@ -1,0 +1,96 @@
+%1 / %2	%1 / %2
+%1 dosya seçildi. Çıktı: %2	%1 file(s) selected. Output: %2
+%1 dosyası yazılamadı.	Could not write %1.
+%1 girdi alındı.	%1 entries loaded.
+%1 indirildi	%1 downloaded
+%1 indirme ilerlemesi	%1 download progress
+%1 indirme listesine eklendi	%1 added to the download list
+%1 indirmesini duraklat	Pause the %1 download
+%1 indirmesini iptal et	Cancel the %1 download
+%1 için resmi indirme sayfası açıldı	Opened the official download page for %1
+%1 lisans kaydı bulundu.	%1 licence entries found.
+%1 program	%1 programs
+%1 program indirme listesine eklendi; %2 program atlandı (resmi sayfa gerekli)	%1 programs added to the download list; %2 skipped (official page needed)
+%1 program winget ile sırayla kurulacak. Devam edilsin mi?	%1 programs will be installed one by one with winget. Continue?
+%1 sonuç	%1 results
+%1 zaten indiriliyor	%1 is already downloading
+%1 → %2	%1 → %2
+%1, %2-bit, %3, %4	%1, %2-bit, %3, %4
+%1, %2-bit, %3, %4, tahmini %5	%1, %2-bit, %3, %4, estimated %5
+1 program	1 program
+1 sonuç	1 result
+1. SaRA aracını indir ve çalıştır.\n2. “Office ürünlerini kaldır” senaryosunu seç.\n3. İşlem bitince Office’i yeniden kur.	1. Download and run the SaRA tool.\n2. Choose the “Uninstall Office products” scenario.\n3. Reinstall Office when it finishes.
+32-bit	32-bit
+64-bit	64-bit
+64-bit (önerilen)	64-bit (recommended)
+<b>Pars Ofis Araçları</b><br>Ofis yazılımlarını tek yerden indirmek ve Office dağıtımını hazırlamak için bir arayüz prototipi.<br><br>İndirmeler gerçektir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır.	<b>Pars Ofis Araçları</b><br>An interface prototype for downloading office software in one place and preparing Office deployments.<br><br>Downloads are real; programs without a direct link open their official download page.
+Ad:	Name:
+Almanca	German
+Aramanla eşleşen program yok. Farklı bir kelime dene veya tüm kategorilere dön.	No programs match your search. Try another word or go back to all categories.
+Arapça	Arabic
+Araçlar	Tools
+Ayar yedeği	Settings backup
+Ayarlar	Settings
+Ayarlar dışa aktarıldı	Settings exported
+Ayarlar içe aktarıldı	Settings imported
+Ayarlar sıfırlandı	Settings reset
+Ayarları dışa aktar	Export settings
+Ayarları içe aktar	Import settings
+Ayarları sıfırla	Reset settings
+Aylık Kurumsal	Monthly Enterprise
+Azerice	Azerbaijani
+Açık	Light
+Açık tema	Light theme
+Açıklama:	Description:
+Bağlantı başarılı: 1688 portu açık.	Connection succeeded: port 1688 is open.
+Bağlantı hatası: %1	Connection error: %1
+Bağlantı kurulamadı: %1	Could not connect: %1
+Bağlantı zaman aşımına uğradı.	The connection timed out.
+Bağlantıyı test et	Test connection
+Bağlanılıyor…	Connecting…
+Beklenen SHA-256 özeti; girilirse indirme sonrası doğrulanır.	Expected SHA-256 digest; if set, the download is verified against it.
+Belge dönüştürme	Document conversion
+Bir JSON adresinden katalog girdilerini güncelle.	Update catalog entries from a JSON address.
+Bir JSON güncelleme bildiriminden yeni sürüm kontrolü.	Check for a new version from a JSON update manifest.
+Bir KMS sunucusuna 1688 portundan erişilebiliyor mu?	Can a KMS server be reached on port 1688?
+Bir kurulum dosyasının SHA-256 özetini hesapla ve üreticinin yayımladığı değerle karşılaştır.	Compute the SHA-256 digest of an installer and compare it with the vendor's published value.
+Boyut	Size
+Boyut (küçükten büyüğe)	Size (smallest first)
+Bu dosya bir ayar yedeği değil.	This file is not a settings backup.
+Büyüt	Maximize
+ClickToRun yapılandırması bulunamadı.	No ClickToRun configuration found.
+ClickToRun yapılandırmasından okunan sürüm ve kanal bilgisi.	Version and channel information read from the ClickToRun configuration.
+Dağıtım oluştur	Create deployment
+Dağıtım profili	Deployment profile
+Destek ve Kurtarma Yardımcısı (SaRA)	Support and Recovery Assistant (SaRA)
+Devam ettirilemedi: %1	Could not resume: %1
+Dil:	Language:
+Dosya açılamadı	Could not open the file
+Dosya bulunamadı	File not found
+Dosya doğrulama	File verification
+Dosya doğrulanamadı: %1	Could not verify the file: %1
+Dosya okunamadı.	The file could not be read.
+Dosya seç…	Choose files…
+Dosya yazılamadı: %1	Could not write the file: %1
+Dosyayı çalıştır	Run the file
+Doğrulanacak dosya	File to verify
+Doğrulandı (SHA-256)	Verified (SHA-256)
+Duraklat	Pause
+Duraklatıldı	Paused
+Durum	Status
+Dönüştürme günlüğü burada görünecek.	The conversion log will appear here.
+Dönüştürme tamamlandı.	Conversion finished.
+Dönüştürülecek dosyaları seç	Choose the files to convert
+Dışa aktar…	Export…
+Ekle	Add
+Etkin Office lisansı bulunamadı.	No active Office licence found.
+Farsça	Persian
+Filtreleri temizle	Clear filters
+Fransızca	French
+Geri yükle	Restore
+Geçerli sürüm: %1	Current version: %1
+Geçersiz dosya	Invalid file
+Geçersiz güncelleme bildirimi.	Invalid update manifest.
+Geçersiz katalog: bir JSON dizisi bekleniyordu.	Invalid catalog: a JSON array was expected.
+Geçmişi temizle	Clear history
+Görünüm	Appearance
