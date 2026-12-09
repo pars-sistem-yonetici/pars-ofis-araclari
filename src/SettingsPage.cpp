@@ -4,6 +4,7 @@
 #include "Theme.h"
 #include "Translations.h"
 #include "Ui.h"
+#include "DownloadManager.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -120,16 +121,12 @@ SettingsPage::SettingsPage(QWidget *parent)
     /* ---- Folders ---- */
     auto *folderCard = card(tr("İndirme klasörü"), QString());
     auto *folderLayout = static_cast<QVBoxLayout *>(folderCard->layout());
-    auto *folder = uiLabel(QDir::toNativeSeparators(
-        QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)), "meta");
+    auto *folder = uiLabel(QDir::toNativeSeparators(DownloadManager::downloadDirectory()), "meta");
     folder->setWordWrap(true);
     folder->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     auto *openFolder = uiButton(tr("Klasörü aç"));
     openFolder->setIcon(themedIcon(u"drive"_s));
-    connect(openFolder, &QPushButton::clicked, this, [] {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(
-            QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)));
-    });
+    connect(openFolder, &QPushButton::clicked, this, [] { DownloadManager::openDownloadDirectory(); });
     folderLayout->addWidget(folder);
     folderLayout->addWidget(openFolder, 0, Qt::AlignLeft);
     layout->addWidget(folderCard);

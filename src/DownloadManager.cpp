@@ -1,5 +1,6 @@
 #include "DownloadManager.h"
 
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -32,6 +33,12 @@ DownloadManager::~DownloadManager()
 QString DownloadManager::downloadDirectory()
 {
     return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + u"/Pars Ofis Araçları"_s;
+}
+
+void DownloadManager::openDownloadDirectory()
+{
+    QDir().mkpath(downloadDirectory());
+    QDesktopServices::openUrl(QUrl::fromLocalFile(downloadDirectory()));
 }
 
 QString DownloadManager::uniquePath(const QString &fileName) const

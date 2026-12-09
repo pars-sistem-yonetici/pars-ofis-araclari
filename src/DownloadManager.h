@@ -33,6 +33,7 @@ public:
     State state(const QString &key) const;
     QString localPath(const QString &key) const;
     static QString downloadDirectory();
+    static void openDownloadDirectory();
 
     bool anyRunning() const;
     bool anyActive() const;      // running or paused

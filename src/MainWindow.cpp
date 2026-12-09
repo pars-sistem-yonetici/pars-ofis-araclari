@@ -14,6 +14,7 @@
 #include "SettingsPage.h"
 #include "TitleBar.h"
 #include "ToolsPage.h"
+#include "Ui.h"
 #include "UpdateChecker.h"
 
 #include <QAction>
@@ -376,15 +377,18 @@ QWidget *MainWindow::buildSidebar()
 
     auto *folderCaption = new QLabel(tr("İndirme klasörü"));
     folderCaption->setProperty("role", u"meta"_s);
-    auto *folder = new QLabel(QDir::toNativeSeparators(
-        QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)));
+    auto *folder = new QLabel(QDir::toNativeSeparators(DownloadManager::downloadDirectory()));
     folder->setObjectName(u"downloadPath"_s);
     folder->setWordWrap(true);
     QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     mono.setPointSizeF(mono.pointSizeF() * 0.9);
     folder->setFont(mono);
+    auto *openFolder = uiButton(tr("Klasörü aç"));
+    openFolder->setIcon(themedIcon(u"drive"_s));
+    connect(openFolder, &QPushButton::clicked, this, [] { DownloadManager::openDownloadDirectory(); });
     layout->addWidget(folderCaption);
     layout->addWidget(folder);
+    layout->addWidget(openFolder, 0, Qt::AlignLeft);
 
     auto *version = new QLabel(u"v"_s + QCoreApplication::applicationVersion());
     version->setProperty("role", u"meta"_s);
@@ -1126,10 +1130,7 @@ void MainWindow::showCommandPalette()
         { tr("Açık tema"), [setTheme] { setTheme(Theme::Mode::Light); } },
         { tr("Koyu tema"), [setTheme] { setTheme(Theme::Mode::Dark); } },
         { tr("Sistem teması"), [setTheme] { setTheme(Theme::Mode::System); } },
-        { tr("İndirme klasörünü aç"), [] {
-             QDesktopServices::openUrl(QUrl::fromLocalFile(
-                 QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)));
-         } },
+        { tr("İndirme klasörünü aç"), [] { DownloadManager::openDownloadDirectory(); } },
         { tr("Program ekle"), [this] { addCustomProgram(); } },
     };
 
