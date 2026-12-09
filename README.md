@@ -37,8 +37,8 @@ Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
 - **ISO:** kurulum dosyalarını indirip `oscdimg` ile ISO üretme.
 - **Lisanslar (salt okunur):** `ospp.vbs` ile Office lisans durumu, kurulu Office
   sürümü ve güncelleme kanalı. KMS sunucusu için 1688 portu bağlantı testi.
-  Office onarımı için Microsoft SaRA aracına yönlendirme. Bu sayfa hiçbir lisansı
-  etkinleştirmez veya değiştirmez.
+  Office'ı ODT ile yerinde onarma ve güncelleme kanalını değiştirme (yalnızca
+  Microsoft 365 abonelik ürünleri). Hiçbir lisansı etkinleştirmez veya değiştirmez.
 - **Belge dönüştürme:** Word, Excel ve PowerPoint dosyalarını PDF'e çevirme
   (kurulu Office gerekir).
 - **Uygulama:** açık/koyu tema, Türkçe/İngilizce arayüz (uygulamayı kapatmadan
@@ -86,6 +86,31 @@ iscc /DPayloadDir="<dağıtım klasörü>" /DOutputDir="<çıktı klasörü>" pa
 |---|---|
 | `ParsOfisAraclari.exe --snapshot <klasör>` | Açık ve koyu tema ekran görüntülerini PNG olarak yazar |
 | `ParsOfisAraclari.exe --fetch <url>` | Arayüz açmadan bir URL'yi indirir ve çıkar |
+| `ParsOfisAraclari.exe --install-profile <dosya>` | JSON/INI kurulum profilini arayüz açmadan çalıştırır (RMM araçları için) |
+
+### Kurulum profilleri
+
+`--install-profile` ile bir JSON veya INI dosyası verilir; uygulama arayüz açmadan adımları sırayla çalıştırır ve 0 (başarılı) ya da 1 (hata) koduyla çıkar. Günlük varsayılan olarak `<profil>.log` dosyasına UTF-8 yazılır.
+
+```json
+{
+  "download": ["Notepad++"],
+  "winget": ["Microsoft.PowerToys", "7zip.7zip"],
+  "office_xml": "C:\\config\\configuration.xml",
+  "dry_run": false,
+  "continue_on_error": false,
+  "log": "C:\\logs\\kurulum.log"
+}
+```
+
+| Anahtar | Anlamı |
+|---|---|
+| `download` | Katalogdaki program kimlikleri veya adları (virgülle) |
+| `winget` | winget paket kimlikleri (sessiz kurulum) |
+| `office_xml` | Office `configuration.xml` yolu; ODT ile indirilip kurulur |
+| `dry_run` | `true` ise yalnızca çalıştırılacak komutlar günlüğe yazılır |
+| `continue_on_error` | `true` ise bir adım başarısız olsa da devam edilir |
+| `log` | Günlük dosyası yolu |
 
 ## Proje yapısı
 
@@ -106,7 +131,8 @@ iscc /DPayloadDir="<dağıtım klasörü>" /DOutputDir="<çıktı klasörü>" pa
 - Microsoft Office kurulum dosyaları birkaç GB'tır; ODT ile tam indirme ve kurulum
   her ortamda uçtan uca denenmemiştir.
 - ISO üretimi, bu makinede bulunmayan Windows ADK `oscdimg` aracını gerektirir.
-- Güncelleme denetimi GitHub'daki en son sürüme bakar. Yeni sürüm bulunduğunda Setup paketi indirilip sessiz kurulumla kurulur; taşınabilir sürümler için sürüm sayfası açılır. Bu akış gerçek bir yeni sürümle henüz uçtan uca sınanmadı.
+- Güncelleme denetimi GitHub'daki en son sürüme bakar. Yeni sürüm bulunduğunda Setup paketi indirilip GitHub'ın yayımladığı SHA-256 özetiyle doğrulanır ve sessiz kurulumla kurulur; taşınabilir sürümler için sürüm sayfası açılır.
+- Office onarımı ve kanal değişikliği kurulu Office'i değiştirir; bu işlemler yalnızca kullanıcı düğmeye bastığında çalışır. Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir.
 - Office lisansları Microsoft hesabından yönetilir; bu uygulama lisans etkinleştirmez.
 
 ## English summary
