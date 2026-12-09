@@ -49,9 +49,9 @@ Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
 
 Sürüm sayfasından iki paketten birini seçin:
 
-- `Pars-Ofis-Araclari-Setup-1.0.0.exe`: kurulum sihirbazı, başlat menüsü kısayolu,
+- `Pars-Ofis-Araclari-Setup-1.0.1.exe`: kurulum sihirbazı, başlat menüsü kısayolu,
   kaldırma kaydı. Kullanıcı bazlı kurulum, yönetici izni gerektirmez.
-- `Pars-Ofis-Araclari-Portable-1.0.0.zip`: kurulum gerektirmeyen taşınabilir sürüm.
+- `Pars-Ofis-Araclari-Portable-1.0.1.zip`: kurulum gerektirmeyen taşınabilir sürüm.
   Zip'i açıp `ParsOfisAraclari.exe` dosyasını çalıştırın.
 
 ## Gereksinimler
