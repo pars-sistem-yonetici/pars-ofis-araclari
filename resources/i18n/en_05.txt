@@ -3,3 +3,17 @@ Güncelleme denetlenemedi: %1	Could not check for updates: %1
 Bu sürümde kurulum paketi bulunamadı.	This release has no setup package.
 Yeni sürüm %1 yayımlandı. Taşınabilir sürüm otomatik güncellenmez; sürüm sayfası açılsın mı?	Version %1 is available. The portable version is not updated automatically. Open the release page?
 Yeni sürüm %1 yayımlandı. İndirilsin mi?\n\n%2	Version %1 is available. Download it?\n\n%2
+Kurulu Office ürünleri ve lisans durumu. Lisanslar yalnızca okunur; onarım yalnızca Office dosyalarını onarır.	Installed Office products and licence status. Licences are only read; repair only repairs Office files.
+Office onarımı ve güncelleme kanalı	Office repair and update channel
+Kurulu Office sürümü Office Deployment Tool ile yerinde onarılır. Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir. Lisanslar etkinleştirilmez veya değiştirilmez.	The installed Office is repaired in place with the Office Deployment Tool. Changing the channel is supported only for Microsoft 365 subscription products. Licences are not activated or changed.
+Office'ı onar	Repair Office
+Kanalı değiştir	Change channel
+Kurulu Office ürünü bulunamadı.	No installed Office product found.
+Kurulu ürün: %1 (%2) · Kanal: %3	Installed product: %1 (%2) · Channel: %3
+bilinmiyor	unknown
+Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir.	Changing the channel is supported only for Microsoft 365 subscription products.
+İşlem sürüyor… %1%	Working… %1%
+Güncelleme kanalı değiştiriliyor: %1	Changing the update channel: %1
+Office onarılıyor…	Repairing Office…
+İşlem sürüyor…	Working…
+Office yapılandırması uygulanıyor… Yönetici izni istenebilir.	Applying the Office configuration… Administrator permission may be requested.

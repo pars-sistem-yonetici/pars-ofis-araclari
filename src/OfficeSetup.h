@@ -21,6 +21,9 @@ public:
     QString oscdimgPath() const;
 
     void start(const QString &configurationXml, bool installAfterDownload = false);
+    // Applies a configuration to the installed Office without downloading
+    // payload first: used for in-place repair and update channel changes.
+    void configure(const QString &configurationXml);
     void cancel();
     bool createIso(const QString &isoPath);
 
@@ -48,4 +51,5 @@ private:
     bool m_hasPayload = false;
     bool m_cancelled = false;
     bool m_install = false;
+    bool m_configureOnly = false;
 };

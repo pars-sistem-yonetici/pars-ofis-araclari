@@ -2,14 +2,18 @@
 
 #include <QWidget>
 
+class QComboBox;
 class QLabel;
 class QLineEdit;
+class QPlainTextEdit;
 class QPushButton;
 class QVBoxLayout;
+class OfficeSetup;
 
 // Reads the Office products and licences installed on this machine (registry
-// and OSPP) and tests KMS reachability. It only reads: it never activates,
-// changes or removes anything.
+// and OSPP), tests KMS reachability and can repair the installed Office or
+// change its update channel through the Office Deployment Tool. It never
+// activates, changes or removes licences.
 class LicensePage : public QWidget
 {
     Q_OBJECT
@@ -24,6 +28,10 @@ private:
     void queryOspp();
     void parseOspp(const QString &output);
     void testKms();
+    void startOfficeSetup(bool changeChannel);
+    QString officeConfiguration(bool changeChannel) const;
+    void appendRepairLog(const QString &text);
+    void setRepairRunning(bool running);
     void addProductCard(const QString &name, const QString &version);
     void addLicenseCard(const QString &name, const QString &description,
                         const QString &status, const QString &key);
@@ -35,4 +43,11 @@ private:
     QLabel *m_kmsResult = nullptr;
     QLineEdit *m_kmsHost = nullptr;
     QPushButton *m_refresh = nullptr;
+    QComboBox *m_channel = nullptr;
+    QPushButton *m_repair = nullptr;
+    QPushButton *m_changeChannel = nullptr;
+    QPushButton *m_cancelRepair = nullptr;
+    QLabel *m_repairStatus = nullptr;
+    QPlainTextEdit *m_repairLog = nullptr;
+    OfficeSetup *m_office = nullptr;
 };

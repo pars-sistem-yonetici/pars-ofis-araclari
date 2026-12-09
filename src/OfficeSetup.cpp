@@ -65,6 +65,29 @@ void OfficeSetup::start(const QString &configurationXml, bool installAfterDownlo
     m_running = true;
     m_cancelled = false;
     m_install = installAfterDownload;
+    m_configureOnly = false;
+    QDir().mkpath(m_workDir);
+
+    m_configPath = m_workDir + u"/configuration.xml"_s;
+    QFile file(m_configPath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        finish(false, tr("Yapılandırma yazılamadı: %1").arg(file.errorString()));
+        return;
+    }
+    file.write(configurationXml.toUtf8());
+    file.close();
+
+    ensureDeploymentTool();
+}
+
+void OfficeSetup::configure(const QString &configurationXml)
+{
+    if (m_running)
+        return;
+    m_running = true;
+    m_cancelled = false;
+    m_install = false;
+    m_configureOnly = true;
     QDir().mkpath(m_workDir);
 
     m_configPath = m_workDir + u"/configuration.xml"_s;
@@ -114,7 +137,10 @@ void OfficeSetup::extractDeploymentTool()
             finish(false, tr("Office Deployment Tool açılamadı (kod %1)").arg(code));
             return;
         }
-        runDownload();
+        if (m_configureOnly)
+            runInstall();
+        else
+            runDownload();
     });
     process->start(m_odtPath, { u"/extract:"_s + QDir::toNativeSeparators(m_workDir), u"/quiet"_s });
 }
@@ -155,7 +181,8 @@ void OfficeSetup::runDownload()
 
 void OfficeSetup::runInstall()
 {
-    emit log(tr("Office kuruluyor… Yönetici izni istenebilir."));
+    emit log(m_configureOnly ? tr("Office yapılandırması uygulanıyor… Yönetici izni istenebilir.")
+                             : tr("Office kuruluyor… Yönetici izni istenebilir."));
     emit progress(-1);
 
     auto *process = new QProcess(this);

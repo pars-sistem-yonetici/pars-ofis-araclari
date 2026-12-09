@@ -1,22 +1,22 @@
 #include "LicensePage.h"
 
+#include "OfficeSetup.h"
 #include "Theme.h"
 #include "Ui.h"
 
+#include <QComboBox>
 #include <QDir>
-#include <QDesktopServices>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QProcess>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QTcpSocket>
 #include <QTimer>
-#include <QUrl>
 #include <QVBoxLayout>
 
 #ifdef Q_OS_WIN
@@ -149,6 +149,82 @@ QList<InstalledOffice> installedOffice()
     return result;
 }
 
+struct ChannelChoice
+{
+    const char *name;
+    const char *odt;
+    const char *guid;
+};
+
+const ChannelChoice kChannelChoices[] = {
+    { "Current Channel", "Current", "492350f6-3a01-4f97-b9c0-c7c6ddf67d60" },
+    { "Monthly Enterprise Channel", "MonthlyEnterprise", "55336b82-a18d-4dd6-b5f6-9e5095c314a6" },
+    { "Semi-Annual Enterprise Channel", "SemiAnnual", "7ffbc6bf-bc32-4f92-8982-f9dd17fd3114" },
+    { "Semi-Annual Enterprise Channel (Preview)", "SemiAnnualPreview", "b8f9b850-328d-4355-9145-c59439a0c4cf" },
+    { "Current Channel (Preview)", "CurrentPreview", "64256afe-f5d9-4f86-8936-8840a6a4f5be" },
+    { "Beta Channel", "BetaChannel", "5440fd1f-7ecb-4221-8110-145efaa6372f" },
+};
+
+QString clickToRunValue(const QString &key)
+{
+    const QSettings configuration(u"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Office\\ClickToRun\\Configuration"_s,
+                                  QSettings::NativeFormat);
+    return configuration.value(key).toString();
+}
+
+QStringList clickToRunProducts()
+{
+    QStringList products;
+    const QStringList parts = clickToRunValue(u"ProductReleaseIds"_s).split(u',');
+    for (const QString &part : parts) {
+        const QString product = part.trimmed();
+        if (!product.isEmpty())
+            products.append(product);
+    }
+    return products;
+}
+
+QString clickToRunChannelGuid()
+{
+    const QString audience = clickToRunValue(u"AudienceId"_s).trimmed();
+    return audience.isEmpty() ? clickToRunValue(u"CDNBaseUrl"_s).section(u'/', -1) : audience;
+}
+
+QString odtChannelForGuid(const QString &guid)
+{
+    for (const ChannelChoice &choice : kChannelChoices) {
+        if (QString::fromLatin1(choice.guid).compare(guid, Qt::CaseInsensitive) == 0)
+            return QString::fromLatin1(choice.odt);
+    }
+    return u"Current"_s;
+}
+
+// Only Microsoft 365 subscription products can move between update channels.
+bool isSubscriptionProduct(const QStringList &products)
+{
+    for (const QString &product : products) {
+        if (product.startsWith(u"O365"_s) || product.startsWith(u"M365"_s)
+            || product.contains(u"Subscription"_s, Qt::CaseInsensitive))
+            return true;
+    }
+    return false;
+}
+
+QString clickToRunLanguage()
+{
+    const QString culture = clickToRunValue(u"ClientCulture"_s).trimmed().toLower();
+    return culture.isEmpty() ? u"MatchOS"_s : culture;
+}
+
+QString xmlAttribute(QString value)
+{
+    value.replace(u'&', u"&amp;"_s);
+    value.replace(u'<', u"&lt;"_s);
+    value.replace(u'>', u"&gt;"_s);
+    value.replace(u'"', u"&quot;"_s);
+    return value;
+}
+
 } // namespace
 
 LicensePage::LicensePage(QWidget *parent)
@@ -159,7 +235,7 @@ LicensePage::LicensePage(QWidget *parent)
     outer->setSpacing(Metrics::SpaceLg);
 
     auto *title = uiLabel(tr("Lisanslar"), "title");
-    auto *subtitle = uiLabel(tr("Kurulu Office ürünleri ve lisans durumu. Bu sayfa yalnızca okur; hiçbir şeyi etkinleştirmez veya değiştirmez."), "muted");
+    auto *subtitle = uiLabel(tr("Kurulu Office ürünleri ve lisans durumu. Lisanslar yalnızca okunur; onarım yalnızca Office dosyalarını onarır."), "muted");
     subtitle->setWordWrap(true);
     auto *header = new QVBoxLayout;
     header->setSpacing(Metrics::SpaceXs);
@@ -219,24 +295,82 @@ LicensePage::LicensePage(QWidget *parent)
     }
     layout->addWidget(channelCard);
 
-    auto *repairCard = card(tr("Office onarımı"),
-                            tr("Office açılmıyor veya normal yolla kaldırılamıyorsa Microsoft’un SaRA aracı en güvenilir yoldur."));
+    const QStringList installedProducts = clickToRunProducts();
+    const QString installedPlatform = clickToRunValue(u"Platform"_s).trimmed();
+    auto *repairCard = card(tr("Office onarımı ve güncelleme kanalı"),
+                            tr("Kurulu Office sürümü Office Deployment Tool ile yerinde onarılır. Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir. Lisanslar etkinleştirilmez veya değiştirilmez."));
     auto *repairLayout = static_cast<QVBoxLayout *>(repairCard->layout());
-    auto *repairText = uiLabel(tr("1. SaRA aracını indir ve çalıştır.\n"
-                                 "2. “Office ürünlerini kaldır” senaryosunu seç.\n"
-                                 "3. İşlem bitince Office’i yeniden kur."),
-                              "muted");
-    repairText->setWordWrap(true);
-    repairLayout->addWidget(repairText);
-    auto *saraButton = uiButton(tr("SaRA aracını aç"));
-    connect(saraButton, &QPushButton::clicked, this, [] {
-        const QString sara = QStandardPaths::findExecutable(u"SaRA.exe"_s);
-        if (!sara.isEmpty())
-            QProcess::startDetached(sara, {});
-        else
-            QDesktopServices::openUrl(QUrl(u"https://aka.ms/SaRA-officeUninstallFromPC"_s));
+
+    m_channel = new QComboBox;
+    for (const ChannelChoice &choice : kChannelChoices)
+        m_channel->addItem(QString::fromLatin1(choice.name), QString::fromLatin1(choice.odt));
+    const QString currentOdtChannel = odtChannelForGuid(clickToRunChannelGuid());
+    for (int i = 0; i < m_channel->count(); ++i) {
+        if (m_channel->itemData(i).toString() == currentOdtChannel) {
+            m_channel->setCurrentIndex(i);
+            break;
+        }
+    }
+
+    m_repair = uiButton(tr("Office'ı onar"), "primary");
+    m_changeChannel = uiButton(tr("Kanalı değiştir"));
+    m_cancelRepair = uiButton(tr("İptal"));
+    m_cancelRepair->hide();
+    auto *repairRow = new QHBoxLayout;
+    repairRow->setSpacing(Metrics::SpaceSm);
+    repairRow->addWidget(m_channel, 1);
+    repairRow->addWidget(m_repair);
+    repairRow->addWidget(m_changeChannel);
+    repairRow->addWidget(m_cancelRepair);
+    repairLayout->addLayout(repairRow);
+
+    m_repairStatus = uiLabel(installedProducts.isEmpty()
+                                 ? tr("Kurulu Office ürünü bulunamadı.")
+                                 : tr("Kurulu ürün: %1 (%2) · Kanal: %3")
+                                       .arg(installedProducts.join(u", "),
+                                            installedPlatform.isEmpty() ? tr("bilinmiyor") : installedPlatform,
+                                            channelName(clickToRunChannelGuid())),
+                             "meta");
+    m_repairStatus->setWordWrap(true);
+    repairLayout->addWidget(m_repairStatus);
+
+    m_repairLog = new QPlainTextEdit;
+    m_repairLog->setReadOnly(true);
+    m_repairLog->setMaximumBlockCount(300);
+    m_repairLog->setFixedHeight(120);
+    m_repairLog->hide();
+    repairLayout->addWidget(m_repairLog);
+
+    m_changeChannel->setEnabled(isSubscriptionProduct(installedProducts));
+    if (!m_changeChannel->isEnabled())
+        m_changeChannel->setToolTip(tr("Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir."));
+    if (installedProducts.isEmpty()) {
+        m_repair->setEnabled(false);
+        m_channel->setEnabled(false);
+    }
+
+    connect(m_repair, &QPushButton::clicked, this, [this] { startOfficeSetup(false); });
+    connect(m_changeChannel, &QPushButton::clicked, this, [this] { startOfficeSetup(true); });
+    connect(m_cancelRepair, &QPushButton::clicked, this, [this] {
+        if (m_office)
+            m_office->cancel();
     });
-    repairLayout->addWidget(saraButton, 0, Qt::AlignLeft);
+
+    m_office = new OfficeSetup(this);
+    connect(m_office, &OfficeSetup::log, this, &LicensePage::appendRepairLog);
+    connect(m_office, &OfficeSetup::progress, this, [this](int percent) {
+        if (percent >= 0)
+            m_repairStatus->setText(tr("İşlem sürüyor… %1%").arg(percent));
+    });
+    connect(m_office, &OfficeSetup::finished, this, [this](bool success, const QString &message) {
+        setRepairRunning(false);
+        m_repairStatus->setText(message);
+        emit statusMessage(message);
+        if (success) {
+            m_repairLog->hide();
+            refresh();
+        }
+    });
     layout->addWidget(repairCard);
 
     auto *kmsCard = card(tr("KMS testi"), tr("Bir KMS sunucusuna 1688 portundan erişilebiliyor mu?"));
@@ -438,4 +572,68 @@ void LicensePage::testKms()
         socket->deleteLater();
     });
     socket->connectToHost(host, 1688);
+}
+
+
+QString LicensePage::officeConfiguration(bool changeChannel) const
+{
+    const QStringList products = clickToRunProducts();
+    if (products.isEmpty())
+        return {};
+
+    QString xml = u"<Configuration>\n"_s;
+    if (changeChannel) {
+        // Microsoft's documented way to move an existing install to another
+        // channel: a bare Updates element applied with setup.exe /configure.
+        xml += u"  <Updates Channel=\"%1\" />\n"_s.arg(xmlAttribute(m_channel->currentData().toString()));
+    } else {
+        const bool x86 = clickToRunValue(u"Platform"_s).compare(u"x86"_s, Qt::CaseInsensitive) == 0;
+        const QString channel = odtChannelForGuid(clickToRunChannelGuid());
+        xml += u"  <Add OfficeClientEdition=\"%1\"%2>\n"_s.arg(
+            x86 ? u"32"_s : u"64"_s,
+            isSubscriptionProduct(products) ? u" Channel=\"%1\""_s.arg(xmlAttribute(channel)) : QString());
+        for (const QString &product : products) {
+            xml += u"    <Product ID=\"%1\">\n"_s.arg(xmlAttribute(product));
+            xml += u"      <Language ID=\"%1\" />\n"_s.arg(xmlAttribute(clickToRunLanguage()));
+            xml += u"    </Product>\n"_s;
+        }
+        xml += u"  </Add>\n"_s;
+        xml += u"  <Property Name=\"FORCEAPPSHUTDOWN\" Value=\"TRUE\" />\n"_s;
+    }
+    xml += u"  <Display Level=\"None\" AcceptEULA=\"TRUE\" />\n"_s;
+    xml += u"</Configuration>\n"_s;
+    return xml;
+}
+
+void LicensePage::startOfficeSetup(bool changeChannel)
+{
+    if (!m_office || m_office->isRunning())
+        return;
+    const QString configuration = officeConfiguration(changeChannel);
+    if (configuration.isEmpty()) {
+        m_repairStatus->setText(tr("Kurulu Office ürünü bulunamadı."));
+        return;
+    }
+    setRepairRunning(true);
+    m_repairLog->clear();
+    m_repairLog->show();
+    appendRepairLog(changeChannel ? tr("Güncelleme kanalı değiştiriliyor: %1").arg(m_channel->currentText())
+                                  : tr("Office onarılıyor…"));
+    m_office->configure(configuration);
+}
+
+void LicensePage::appendRepairLog(const QString &text)
+{
+    m_repairLog->appendPlainText(text);
+}
+
+void LicensePage::setRepairRunning(bool running)
+{
+    const QStringList products = clickToRunProducts();
+    m_repair->setEnabled(!running && !products.isEmpty());
+    m_changeChannel->setEnabled(!running && isSubscriptionProduct(products));
+    m_channel->setEnabled(!running && !products.isEmpty());
+    m_cancelRepair->setVisible(running);
+    if (running)
+        m_repairStatus->setText(tr("İşlem sürüyor…"));
 }
