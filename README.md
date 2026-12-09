@@ -1,14 +1,17 @@
-# Pars Ofis Araçları (Qt 6 Widgets)
+# Pars Ofis Araçları
 
-Ofis yazılımlarını listeleyen, arayan ve indirme kuyruğuna ekleyen bir masaüstü
-uygulaması arayüzü. Önceki HTML prototipinin Qt 6 Widgets sürümüdür; Office Tool Plus
-benzeri dağıtım, lisans ve araç sayfalarını içerir.
+Microsoft Office dağıtımı, ofis yazılımlarını indirme ve kurma, lisans okuma ve
+belge dönüştürme işlerini tek pencerede toplayan Windows masaüstü uygulaması.
+Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
+
+[Son sürümü indir](https://github.com/pars-sistem-yonetici/pars-ofis-araclari/releases/latest) ·
+[Wiki](https://github.com/pars-sistem-yonetici/pars-ofis-araclari/wiki)
 
 ## Ekran görüntüleri
 
-| Katalog | Dağıtım |
+| Katalog | Dağıtım oluştur |
 |---|---|
-| ![Katalog](docs/screenshots/catalog.png) | ![Dağıtım](docs/screenshots/deploy.png) |
+| ![Katalog](docs/screenshots/catalog.png) | ![Dağıtım oluştur](docs/screenshots/deploy.png) |
 
 | ISO indir | Lisanslar |
 |---|---|
@@ -20,93 +23,101 @@ benzeri dağıtım, lisans ve araç sayfalarını içerir.
 
 ## Özellikler
 
-- **Katalog:** 12 ofis programı, 3 kategori, Türkçe karakterlere toleranslı arama,
-  sıralama, program detayı ve gerçek indirme kuyruğu (HTTP, duraklat / sürdür / iptal).
-  Doğrudan kurulum bağlantısı olan programlar (LibreOffice, Notepad++, PDF24, SumatraPDF)
-  gerçekten indirilir; diğerlerinde resmi indirme sayfası açılır.
-- **Dağıtım oluştur:** Office ürünü ve uygulamaları, 32/64-bit mimari, güncelleme
-  kanalı, dil ve kurulum seçenekleri; canlı üretilen `configuration.xml`.
-  XML'i panoya kopyalama, dosyaya kaydetme, ISO hazırlık klasörü oluşturma ve
-  kurulum paketlerini indirme kuyruğuna ekleme.
-- **Lisanslar:** lisans kayıtlarını listeleme, maskeli ürün anahtarı ekleme,
-  KMS sunucusu tanımlama ve kayıt kaldırma (örnek verilerle).
-- **Araçlar:** SHA-256 dosya doğrulama (GUI iş parçacığını bloke etmeden),
-  tema seçimi, indirme klasörü, resmi Microsoft araçlarına bağlantılar ve
-  uygulama ayarlarını sıfırlama.
-- Açık/koyu tema, sistem teması takibi ve `QSettings` ile kalıcı pencere ayarları.
-- `--snapshot <dir>` ile ekransız ortamda açık/koyu tema PNG çıktısı.
+- **Katalog:** 29 program, dört kategori (Microsoft Office, Ofis Paketleri,
+  PDF ve Belgeler, Yardımcı Araçlar). Türkçe karakterlere duyarlı arama, sıralama,
+  program ayrıntıları ve kurulu sürüm rozetleri.
+- **İndirme:** gerçek HTTP indirmeleri; ilerleme, duraklat, sürdür, iptal. Uygulama
+  kapansa bile yarım kalan indirme kaldığı yerden devam eder. SHA-256 doğrulama,
+  indirme geçmişi, toplu indirme.
+- **Kurulum:** tek tek veya toplu olarak winget ile kurulum. Özel program ekleme
+  ve uzak JSON katalog desteği.
+- **Office dağıtımı:** ürün, uygulama, mimari (32/64-bit), dil ve güncelleme kanalı
+  seçimi; `configuration.xml` içe/dışa aktarma; profiller; Office Deployment Tool ile
+  gerçek `/download` ve `/configure` işlemleri.
+- **ISO:** kurulum dosyalarını indirip `oscdimg` ile ISO üretme.
+- **Lisanslar (salt okunur):** `ospp.vbs` ile Office lisans durumu, kurulu Office
+  sürümü ve güncelleme kanalı. KMS sunucusu için 1688 portu bağlantı testi.
+  Office onarımı için Microsoft SaRA aracına yönlendirme. Bu sayfa hiçbir lisansı
+  etkinleştirmez veya değiştirmez.
+- **Belge dönüştürme:** Word, Excel ve PowerPoint dosyalarını PDF'e çevirme
+  (kurulu Office gerekir).
+- **Uygulama:** açık/koyu tema, Türkçe/İngilizce arayüz (uygulamayı kapatmadan
+  değişir), komut paleti, bildirimler, tek örnek çalışma, kendi kendini güncelleme,
+  ayar dışa/içe aktarma.
+
+## İndirme
+
+Sürüm sayfasından iki paketten birini seçin:
+
+- `Pars-Ofis-Araclari-Setup-1.0.0.exe`: kurulum sihirbazı, başlat menüsü kısayolu,
+  kaldırma kaydı. Kullanıcı bazlı kurulum, yönetici izni gerektirmez.
+- `Pars-Ofis-Araclari-Portable-1.0.0.zip`: kurulum gerektirmeyen taşınabilir sürüm.
+  Zip'i açıp `ParsOfisAraclari.exe` dosyasını çalıştırın.
 
 ## Gereksinimler
 
-- Qt 6.5 veya üzeri (Widgets, Svg, Concurrent)
-- CMake 3.21+
-- C++17 derleyicisi (MSVC, MinGW, GCC, Clang)
-- İsteğe bağlı: Ninja
+- Windows 10 veya 11 (64-bit)
+- Office işlemleri için Microsoft Office (lisans ve belge dönüştürme) veya internet bağlantısı (indirme)
+- ISO üretimi için Windows ADK içindeki `oscdimg` (isteğe bağlı)
 
 ## Derleme
 
-Qt kurulum dizinine göre `CMAKE_PREFIX_PATH` ver:
+Gereksinimler: Qt 6.5 veya üzeri (Widgets, Svg, Concurrent, Network), CMake 3.21+,
+C++17 derleyicisi (MSVC veya MinGW) ve Ninja.
 
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<kit>
 cmake --build build
 ```
 
-Windows'ta Qt path'i örneğin `C:/Qt/6.8.2/msvc2022_64` olur. Derleyici yoksa
-Qt Online Installer veya `aqtinstall` ile kurulabilir.
+Qt kurulum yolu örneği: `C:/Qt/6.8.3/msvc2022_64`. MinGW ile derlerken Qt'nin
+MinGW kitini ve eşleşen derleyici `bin` klasörünü `PATH` içine ekleyin.
 
-Çalıştırma:
-
-```bash
-./build/ofisindirici
-```
-
-## Görsel kontrol (ekransız)
-
-Uygulama kendi penceresini PNG olarak çizer; Qt kurulu bir makinede:
+Kurulum paketi için [Inno Setup 6](https://jrsoftware.org/isinfo.php) gerekir. Önce
+uygulamayı `windeployqt` ile bir klasöre dağıtın, sonra:
 
 ```bash
-QT_QPA_PLATFORM=offscreen ./build/ofisindirici --snapshot shots
-QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=2 ./build/ofisindirici --snapshot shots@2x
+iscc /DPayloadDir="<dağıtım klasörü>" /DOutputDir="<çıktı klasörü>" packaging/installer.iss
 ```
 
-`shots/` altında açık ve koyu temanın görüntüleri oluşur. İndirme paneli görünsün
-diye snapshot modu örnek indirmeler ekler.
+## Komut satırı
 
-## Yapı
+| Komut | Açıklama |
+|---|---|
+| `ParsOfisAraclari.exe --snapshot <klasör>` | Açık ve koyu tema ekran görüntülerini PNG olarak yazar |
+| `ParsOfisAraclari.exe --fetch <url>` | Arayüz açmadan bir URL'yi indirir ve çıkar |
+
+## Proje yapısı
 
 | Dosya | İçerik |
 |---|---|
-| `src/Theme.{h,cpp}` | Token tablosu (açık/koyu), `QPalette`, `@token` → QSS dönüşümü, sistem teması takibi |
-| `resources/theme.qss` | Tek uygulama stil sayfası; her kontrolün hover/pressed/focus/disabled durumu |
-| `src/Icons.{h,cpp}` | Tema rengiyle boyanan SVG `QIconEngine` |
-| `src/Program.h`, `src/ProgramModel.{h,cpp}` | Program verisi, model ve Türkçe karakterlere toleranslı filtre proxy'si |
-| `src/ProgramDelegate.{h,cpp}` | Liste satırlarını çizen delegate (monogram, ad, üretici, lisans) |
-| `src/DetailPane.{h,cpp}` | Seçili programın detayları ve indirme / resmi site eylemleri |
-| `src/DownloadRow.{h,cpp}` | İndirme kuyruğundaki satır: ilerleme, duraklat, iptal |
-| `src/DeployPage.{h,cpp}` | Office dağıtım yapılandırması ve XML üretimi |
-| `src/LicensePage.{h,cpp}` | Lisans listesi, anahtar ve KMS yönetimi |
-| `src/ToolsPage.{h,cpp}` | SHA-256 doğrulama, tema, klasörler ve resmi araçlar |
-| `src/Ui.h` | Sayfaların paylaştığı küçük widget kurucuları |
-| `src/MainWindow.{h,cpp}` | Gezinme, katalog, sayfa yığını ve indirme paneli |
-| `src/Snapshot.{h,cpp}` | `--snapshot <dir>` ile açık/koyu tema PNG çıktısı |
+| `src/MainWindow.*` | Gezinme, katalog, indirme paneli, komut paleti, kendi kendini güncelleme |
+| `src/ProgramModel.*` | Program kataloğu, indirme bağlantıları, winget kimlikleri |
+| `src/DownloadManager.*`, `src/DownloadRow.*` | İndirme motoru, Range ile devam, kuyruk satırları |
+| `src/DeployPage.*`, `src/OfficeSetup.*`, `src/IsoPage.*`, `src/OfficeProducts.*` | Office dağıtımı, ODT, ISO |
+| `src/LicensePage.*`, `src/InstalledApps.*`, `src/OfficeUtils.*` | Lisans okuma, kurulu uygulama tespiti |
+| `src/ToolsPage.*`, `src/SettingsPage.*` | SHA-256, belge dönüştürme, resmi araçlar, ayarlar |
+| `src/Theme.*`, `resources/theme.qss` | Açık/koyu tema ve stil |
+| `src/Translations.*`, `resources/i18n/` | Türkçe/İngilizce metinler |
+| `packaging/installer.iss` | Inno Setup kurulum betiği |
 
-## Notlar
+## Sınırlamalar
 
-- İndirmeler gerçektir: `DownloadManager` (`QNetworkAccessManager`) ile HTTP üzerinden
-  indirilir, `İndirilenler/Ofis Indirici` klasörüne kaydedilir. Duraklat/sürdür HTTP Range
-  isteği kullanır, iptal yarım dosyayı siler.
-- `--fetch <url>` başsız indirme kontrolü yapar: URL’i indirip çıkar.
-- Lisans sayfası örnek verilerle çalışır; gerçek Office lisanslarını okumaz veya
-  etkinleştirme yapmaz. Yalnızca sahip olduğun lisansları yönet.
-- Dağıtım ve ISO sayfaları gerçek `configuration.xml` üretir; indirilebilen doğrudan dosya
-  Microsoft Office Deployment Tool (setup.exe)’dir. Office kurulum dosyaları
-  `setup.exe /download configuration.xml`, ISO ise `oscdimg` ile oluşturulur.
-- Program listesi `ProgramModel` kurucusundaki `m_programs` dizisinden düzenlenir;
-  doğrudan indirme bağlantıları `downloadUrlFor()` içindedir.
-- Tema seçimi ve pencere geometrisi `QSettings` ile saklanır.
+- Microsoft Office kurulum dosyaları birkaç GB'tır; ODT ile tam indirme ve kurulum
+  her ortamda uçtan uca denenmemiştir.
+- ISO üretimi, bu makinede bulunmayan Windows ADK `oscdimg` aracını gerektirir.
+- Kendi kendini güncelleme, gerçek bir sürüm paketiyle henüz sınanmadı.
+- Office lisansları Microsoft hesabından yönetilir; bu uygulama lisans etkinleştirmez.
+
+## English summary
+
+Pars Ofis Araçları is a Windows desktop app (Qt 6 Widgets, C++17) for Microsoft Office
+deployment, downloading and installing office software, reading Office license status
+and converting documents to PDF. The UI is available in Turkish and English. Download
+the Setup or Portable package from the
+[latest release](https://github.com/pars-sistem-yonetici/pars-ofis-araclari/releases/latest).
 
 ## Lisans
 
-MIT lisansı ile yayınlanmıştır; ayrıntılar için [LICENSE](LICENSE) dosyasına bak.
+MIT lisansı ile yayınlanmıştır; ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
 Program adları ve logolar ilgili sahiplerinin ticari markalarıdır.
