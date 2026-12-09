@@ -17,3 +17,13 @@ Güncelleme kanalı değiştiriliyor: %1	Changing the update channel: %1
 Office onarılıyor…	Repairing Office…
 İşlem sürüyor…	Working…
 Office yapılandırması uygulanıyor… Yönetici izni istenebilir.	Applying the Office configuration… Administrator permission may be requested.
+Dosya imzasız.	The file is not signed.
+İmza geçersiz (kod 0x%1).	The signature is invalid (code 0x%1).
+Dosya bulunamadı: %1	File not found: %1
+İmza sahibi Microsoft değil: %1	The signer is not Microsoft: %1
+Yalnızca Windows'ta desteklenir.	Supported on Windows only.
+İndirilen paketin SHA-256 özeti sürümde yayımlanmamış. Yine de kurulsun mu?	The release does not publish a SHA-256 digest for the downloaded package. Install anyway?
+SHA-256 doğrulaması başarısız: paket bozuk veya değiştirilmiş. Dosya silinecek.	SHA-256 verification failed: the package is corrupt or was modified. The file will be deleted.
+Office Deployment Tool imzası doğrulanamadı: %1	Could not verify the Office Deployment Tool signature: %1
+Office Deployment Tool imzası doğrulandı.	Office Deployment Tool signature verified.
+Office setup.exe imzası doğrulanamadı: %1	Could not verify the Office setup.exe signature: %1

@@ -10,6 +10,7 @@ struct UpdateInfo
     QString error;
     QString version;
     QString setupUrl;
+    QString setupSha256;   // from the release asset digest, empty when absent
     QString pageUrl;
     QString notes;
 };

@@ -2,6 +2,7 @@
 
 #include "DeployPage.h"
 #include "DetailPane.h"
+#include "FileVerify.h"
 #include "DownloadManager.h"
 #include "DownloadRow.h"
 #include "Icons.h"
@@ -1307,6 +1308,7 @@ void MainWindow::handleUpdate(const UpdateInfo &info, bool manual)
         != QMessageBox::Yes)
         return;
     m_updatePending = true;
+    m_updateSha256 = info.setupSha256;
     enqueueDownload(u"update"_s, tr("Güncelleme %1").arg(info.version), QUrl(info.setupUrl), 0);
 }
 
@@ -1319,6 +1321,22 @@ void MainWindow::applyUpdate(const QString &downloadedPath)
         return;
     }
     file.close();
+
+    // The Setup package is not code signed, so its integrity is checked
+    // against the SHA-256 digest GitHub publishes for the release asset.
+    const QString actual = fileSha256(downloadedPath);
+    if (m_updateSha256.isEmpty()) {
+        if (QMessageBox::question(this, tr("Güncelleme"),
+                                  tr("İndirilen paketin SHA-256 özeti sürümde yayımlanmamış. Yine de kurulsun mu?"))
+            != QMessageBox::Yes) {
+            return;
+        }
+    } else if (actual.compare(m_updateSha256, Qt::CaseInsensitive) != 0) {
+        QMessageBox::critical(this, tr("Güncelleme"),
+                              tr("SHA-256 doğrulaması başarısız: paket bozuk veya değiştirilmiş. Dosya silinecek."));
+        QFile::remove(downloadedPath);
+        return;
+    }
 
     if (QMessageBox::question(this, tr("Güncelleme"),
                               tr("Yeni sürüm indirildi. Uygulama kapanıp güncellenecek. Devam edilsin mi?"))

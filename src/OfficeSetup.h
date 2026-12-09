@@ -36,6 +36,7 @@ signals:
 private:
     void ensureDeploymentTool();
     void extractDeploymentTool();
+    void verifySetupAndRun();
     void runDownload();
     void runInstall();
     void appendLog(const QString &text);

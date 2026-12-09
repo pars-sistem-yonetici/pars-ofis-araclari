@@ -1,6 +1,7 @@
 #include "OfficeSetup.h"
 
 #include "DownloadManager.h"
+#include "FileVerify.h"
 #include "OfficeProducts.h"
 
 #include <QDir>
@@ -117,9 +118,16 @@ void OfficeSetup::ensureDeploymentTool()
 
 void OfficeSetup::extractDeploymentTool()
 {
+    QString error;
+    if (!hasMicrosoftSignature(m_odtPath, &error)) {
+        finish(false, tr("Office Deployment Tool imzası doğrulanamadı: %1").arg(error));
+        return;
+    }
+    emit log(tr("Office Deployment Tool imzası doğrulandı."));
+
     m_setupPath = m_workDir + u"/setup.exe"_s;
     if (QFileInfo::exists(m_setupPath)) {
-        runDownload();
+        verifySetupAndRun();
         return;
     }
     emit log(tr("Office Deployment Tool açılıyor…"));
@@ -137,12 +145,22 @@ void OfficeSetup::extractDeploymentTool()
             finish(false, tr("Office Deployment Tool açılamadı (kod %1)").arg(code));
             return;
         }
-        if (m_configureOnly)
-            runInstall();
-        else
-            runDownload();
+        verifySetupAndRun();
     });
     process->start(m_odtPath, { u"/extract:"_s + QDir::toNativeSeparators(m_workDir), u"/quiet"_s });
+}
+
+void OfficeSetup::verifySetupAndRun()
+{
+    QString error;
+    if (!hasMicrosoftSignature(m_setupPath, &error)) {
+        finish(false, tr("Office setup.exe imzası doğrulanamadı: %1").arg(error));
+        return;
+    }
+    if (m_configureOnly)
+        runInstall();
+    else
+        runDownload();
 }
 
 void OfficeSetup::runDownload()

@@ -119,6 +119,7 @@ private:
     QPropertyAnimation *m_trayAnimation = nullptr;
     QSystemTrayIcon *m_trayIcon = nullptr;
     bool m_updatePending = false;
+    QString m_updateSha256;
     bool m_animate = true;
 
     DownloadManager *m_manager = nullptr;

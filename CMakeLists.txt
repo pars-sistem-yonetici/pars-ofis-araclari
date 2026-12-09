@@ -20,6 +20,7 @@ qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/ProgramDelegate.h     src/ProgramDelegate.cpp
     src/DownloadRow.h         src/DownloadRow.cpp
     src/DownloadManager.h     src/DownloadManager.cpp
+    src/FileVerify.h          src/FileVerify.cpp
     src/DetailPane.h          src/DetailPane.cpp
     src/DeployPage.h          src/DeployPage.cpp
     src/IsoPage.h             src/IsoPage.cpp
@@ -115,6 +116,8 @@ if(WIN32)
     enable_language(RC)
     configure_file(resources/app.rc.in ${CMAKE_CURRENT_BINARY_DIR}/app.rc @ONLY)
     target_sources(ParsOfisAraclari PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/app.rc)
+    # Authenticode verification of Microsoft installers (WinVerifyTrust).
+    target_link_libraries(ParsOfisAraclari PRIVATE wintrust crypt32)
 endif()
 
 target_include_directories(ParsOfisAraclari PRIVATE src)

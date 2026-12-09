@@ -49,6 +49,9 @@ void UpdateChecker::check()
                 const QString name = object.value(u"name"_s).toString();
                 if (name.startsWith(SetupPrefix) && name.endsWith(u".exe"_s)) {
                     info.setupUrl = object.value(u"browser_download_url"_s).toString();
+                    const QString digest = object.value(u"digest"_s).toString();
+                    if (digest.startsWith(u"sha256:"_s))
+                        info.setupSha256 = digest.mid(7);
                     break;
                 }
             }
