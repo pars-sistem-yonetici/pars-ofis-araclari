@@ -15,7 +15,7 @@ public:
 signals:
     void statusMessage(const QString &message);
     void remoteCatalogUpdated();
-    void updateRequested(const QString &url, const QString &version);
+    void checkUpdatesRequested();
 
 private:
     QComboBox *m_theme = nullptr;

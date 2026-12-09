@@ -211,57 +211,13 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(remoteCard);
 
     /* ---- Updates ---- */
-    auto *updateCard = card(tr("Güncellemeler"), tr("Bir JSON güncelleme bildiriminden yeni sürüm kontrolü."));
+    auto *updateCard = card(tr("Güncellemeler"), tr("Yeni sürümler GitHub sürüm sayfasından denetlenir."));
     auto *updateLayout = static_cast<QVBoxLayout *>(updateCard->layout());
-    auto *manifestUrl = new QLineEdit;
-    manifestUrl->setPlaceholderText(u"https://ornek.com/pars-update.json"_s);
-    manifestUrl->setText(QSettings().value(u"update/manifestUrl"_s).toString());
     auto *checkUpdates = uiButton(tr("Güncellemeleri kontrol et"), "primary");
     auto *updateStatus = uiLabel(tr("Geçerli sürüm: %1").arg(QCoreApplication::applicationVersion()), "meta");
-    auto *updateRow = new QHBoxLayout;
-    updateRow->setSpacing(Metrics::SpaceSm);
-    updateRow->addWidget(manifestUrl, 1);
-    updateRow->addWidget(checkUpdates);
-    updateLayout->addLayout(updateRow);
+    updateLayout->addWidget(checkUpdates, 0, Qt::AlignLeft);
     updateLayout->addWidget(updateStatus);
-    connect(checkUpdates, &QPushButton::clicked, this, [this, manifestUrl, updateStatus] {
-        const QString url = manifestUrl->text().trimmed();
-        if (url.isEmpty()) {
-            updateStatus->setText(tr("Önce bildirim adresini gir."));
-            return;
-        }
-        QSettings().setValue(u"update/manifestUrl"_s, url);
-        updateStatus->setText(tr("Kontrol ediliyor…"));
-        auto *manager = new QNetworkAccessManager(this);
-        auto *reply = manager->get(QNetworkRequest(QUrl(url)));
-        connect(reply, &QNetworkReply::finished, this, [this, reply, manager, updateStatus] {
-            const QByteArray body = reply->readAll();
-            if (reply->error() != QNetworkReply::NoError) {
-                updateStatus->setText(tr("Bağlantı hatası: %1").arg(reply->errorString()));
-            } else {
-                const QJsonObject object = QJsonDocument::fromJson(body).object();
-                const QString version = object.value(u"version"_s).toString();
-                const QString fileUrl = object.value(u"url"_s).toString();
-                const QString notes = object.value(u"notes"_s).toString();
-                const QVersionNumber current = QVersionNumber::fromString(QCoreApplication::applicationVersion());
-                const QVersionNumber available = QVersionNumber::fromString(version);
-                if (version.isEmpty() || fileUrl.isEmpty()) {
-                    updateStatus->setText(tr("Geçersiz güncelleme bildirimi."));
-                } else if (!available.isNull() && available <= current) {
-                    updateStatus->setText(tr("Uygulama güncel (%1).").arg(QCoreApplication::applicationVersion()));
-                } else {
-                    updateStatus->setText(tr("Yeni sürüm: %1").arg(version));
-                    const auto answer = QMessageBox::question(
-                        this, tr("Güncelleme"),
-                        tr("Sürüm %1 indirilsin mi?\n\n%2").arg(version, notes));
-                    if (answer == QMessageBox::Yes)
-                        emit updateRequested(fileUrl, version);
-                }
-            }
-            reply->deleteLater();
-            manager->deleteLater();
-        });
-    });
+    connect(checkUpdates, &QPushButton::clicked, this, [this] { emit checkUpdatesRequested(); });
     layout->addWidget(updateCard);
 
     /* ---- Application ---- */

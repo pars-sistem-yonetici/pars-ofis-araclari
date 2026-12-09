@@ -14,6 +14,7 @@
 #include "SettingsPage.h"
 #include "TitleBar.h"
 #include "ToolsPage.h"
+#include "UpdateChecker.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -385,7 +386,7 @@ QWidget *MainWindow::buildSidebar()
     layout->addWidget(folderCaption);
     layout->addWidget(folder);
 
-    auto *version = new QLabel(tr("v1.0.0 · arayüz prototipi"));
+    auto *version = new QLabel(u"v"_s + QCoreApplication::applicationVersion());
     version->setProperty("role", u"meta"_s);
     layout->addWidget(version);
 
@@ -432,11 +433,7 @@ QWidget *MainWindow::buildContent()
         statusBar()->showMessage(message, 4000);
     });
     connect(m_settingsPage, &SettingsPage::remoteCatalogUpdated, this, &MainWindow::loadRemotePrograms);
-    connect(m_settingsPage, &SettingsPage::updateRequested, this,
-            [this](const QString &url, const QString &version) {
-                m_updatePending = true;
-                enqueueDownload(u"update"_s, tr("Güncelleme %1").arg(version), QUrl(url), 0);
-            });
+    connect(m_settingsPage, &SettingsPage::checkUpdatesRequested, this, [this] { checkForUpdates(true); });
     connect(m_licensePage, &LicensePage::statusMessage, this, [this](const QString &message) {
         statusBar()->showMessage(message, 4000);
     });
@@ -1259,6 +1256,59 @@ void MainWindow::installWithWinget(const QStringList &packageIds)
     dialog->open();
 }
 
+void MainWindow::checkForUpdates(bool manual)
+{
+    auto *checker = new UpdateChecker(this);
+    connect(checker, &UpdateChecker::finished, this, [this, checker, manual](const UpdateInfo &info) {
+        checker->deleteLater();
+        handleUpdate(info, manual);
+    });
+    checker->check();
+}
+
+void MainWindow::handleUpdate(const UpdateInfo &info, bool manual)
+{
+    using Status = UpdateInfo::Status;
+    switch (info.status) {
+    case Status::Failed:
+        if (manual)
+            QMessageBox::warning(this, tr("Güncelleme"), tr("Güncelleme denetlenemedi: %1").arg(info.error));
+        return;
+    case Status::NoPackage:
+        if (manual)
+            QMessageBox::information(this, tr("Güncelleme"), tr("Bu sürümde kurulum paketi bulunamadı."));
+        return;
+    case Status::UpToDate:
+        if (manual)
+            QMessageBox::information(this, tr("Güncelleme"),
+                                     tr("Uygulama güncel (%1).").arg(QCoreApplication::applicationVersion()));
+        return;
+    case Status::Available:
+        break;
+    }
+
+    // The Setup package can only upgrade a copy installed by it (its uninstaller sits next to the exe).
+    const bool installed = !QDir(QCoreApplication::applicationDirPath())
+                                .entryList({ u"unins*.exe"_s }, QDir::Files)
+                                .isEmpty();
+    if (!installed) {
+        if (QMessageBox::question(this, tr("Güncelleme"),
+                                  tr("Yeni sürüm %1 yayımlandı. Taşınabilir sürüm otomatik güncellenmez; sürüm sayfası açılsın mı?")
+                                      .arg(info.version))
+            == QMessageBox::Yes)
+            QDesktopServices::openUrl(QUrl(info.pageUrl));
+        return;
+    }
+
+    if (QMessageBox::question(this, tr("Güncelleme"),
+                              tr("Yeni sürüm %1 yayımlandı. İndirilsin mi?\n\n%2")
+                                  .arg(info.version, info.notes.left(600)))
+        != QMessageBox::Yes)
+        return;
+    m_updatePending = true;
+    enqueueDownload(u"update"_s, tr("Güncelleme %1").arg(info.version), QUrl(info.setupUrl), 0);
+}
+
 void MainWindow::applyUpdate(const QString &downloadedPath)
 {
     QFile file(downloadedPath);
@@ -1275,8 +1325,8 @@ void MainWindow::applyUpdate(const QString &downloadedPath)
         return;
     }
 
-    // A detached batch waits for this process to exit, swaps the exe and
-    // restarts it. The downloaded file is validated above.
+    // A detached batch waits for this process to exit, runs the Setup package
+    // silently (it upgrades the installed copy in place) and starts the app again.
     const QString appPath = QCoreApplication::applicationFilePath();
     const QString scriptPath = QDir(QDir::tempPath()).filePath(u"pars-update.bat"_s);
     QFile script(scriptPath);
@@ -1287,8 +1337,8 @@ void MainWindow::applyUpdate(const QString &downloadedPath)
     QTextStream stream(&script);
     stream << "@echo off\r\n"
            << "timeout /t 2 /nobreak >nul\r\n"
-           << "copy /y \"" << QDir::toNativeSeparators(downloadedPath) << "\" \""
-           << QDir::toNativeSeparators(appPath) << "\" >nul\r\n"
+           << "\"" << QDir::toNativeSeparators(downloadedPath)
+           << "\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS\r\n"
            << "start \"\" \"" << QDir::toNativeSeparators(appPath) << "\"\r\n"
            << "del \"%~f0\"\r\n";
     script.close();

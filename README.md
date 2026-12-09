@@ -42,7 +42,7 @@ Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
 - **Belge dönüştürme:** Word, Excel ve PowerPoint dosyalarını PDF'e çevirme
   (kurulu Office gerekir).
 - **Uygulama:** açık/koyu tema, Türkçe/İngilizce arayüz (uygulamayı kapatmadan
-  değişir), komut paleti, bildirimler, tek örnek çalışma, kendi kendini güncelleme,
+  değişir), komut paleti, bildirimler, tek örnek çalışma, GitHub sürümlerinden güncelleme denetimi,
   ayar dışa/içe aktarma.
 
 ## İndirme
@@ -106,7 +106,7 @@ iscc /DPayloadDir="<dağıtım klasörü>" /DOutputDir="<çıktı klasörü>" pa
 - Microsoft Office kurulum dosyaları birkaç GB'tır; ODT ile tam indirme ve kurulum
   her ortamda uçtan uca denenmemiştir.
 - ISO üretimi, bu makinede bulunmayan Windows ADK `oscdimg` aracını gerektirir.
-- Kendi kendini güncelleme, gerçek bir sürüm paketiyle henüz sınanmadı.
+- Güncelleme denetimi GitHub'daki en son sürüme bakar. Yeni sürüm bulunduğunda Setup paketi indirilip sessiz kurulumla kurulur; taşınabilir sürümler için sürüm sayfası açılır. Bu akış gerçek bir yeni sürümle henüz uçtan uca sınanmadı.
 - Office lisansları Microsoft hesabından yönetilir; bu uygulama lisans etkinleştirmez.
 
 ## English summary

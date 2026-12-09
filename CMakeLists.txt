@@ -30,6 +30,7 @@ qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/SettingsPage.h        src/SettingsPage.cpp
     src/TitleBar.h            src/TitleBar.cpp
     src/Translations.h        src/Translations.cpp
+    src/UpdateChecker.h       src/UpdateChecker.cpp
     src/Ui.h
     src/Snapshot.h            src/Snapshot.cpp
 )
@@ -44,6 +45,7 @@ qt_add_resources(ParsOfisAraclari "assets"
         resources/i18n/en_02.txt
         resources/i18n/en_03.txt
         resources/i18n/en_04.txt
+        resources/i18n/en_05.txt
         resources/icons/app.png
         resources/icons/check.svg
         resources/icons/check-ink.svg

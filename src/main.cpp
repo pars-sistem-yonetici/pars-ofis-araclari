@@ -12,6 +12,7 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStyleFactory>
+#include <QTimer>
 
 using namespace Qt::StringLiterals;
 
@@ -98,6 +99,7 @@ int main(int argc, char *argv[])
             }
         });
         window.show();
+        QTimer::singleShot(3000, &window, [&window] { window.checkForUpdates(false); });
         exitCode = app.exec();
     } while (exitCode == UiReloadExitCode);
     return exitCode;

@@ -1,0 +1,5 @@
+Yeni sürümler GitHub sürüm sayfasından denetlenir.	New versions are checked on the GitHub releases page.
+Güncelleme denetlenemedi: %1	Could not check for updates: %1
+Bu sürümde kurulum paketi bulunamadı.	This release has no setup package.
+Yeni sürüm %1 yayımlandı. Taşınabilir sürüm otomatik güncellenmez; sürüm sayfası açılsın mı?	Version %1 is available. The portable version is not updated automatically. Open the release page?
+Yeni sürüm %1 yayımlandı. İndirilsin mi?\n\n%2	Version %1 is available. Download it?\n\n%2

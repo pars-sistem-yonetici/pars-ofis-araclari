@@ -28,6 +28,7 @@ class DownloadManager;
 class DownloadRow;
 class IsoPage;
 class LicensePage;
+struct UpdateInfo;
 class ProgramFilterProxy;
 class ProgramModel;
 class SettingsPage;
@@ -73,6 +74,12 @@ private:
     void showCommandPalette();
     void installWithWinget(const QStringList &packageIds);
     void applyUpdate(const QString &downloadedPath);
+    void handleUpdate(const UpdateInfo &info, bool manual);
+
+public:
+    void checkForUpdates(bool manual);
+
+private:
     void startDownload(const QString &id);
     void enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB);
     DownloadRow *createDownloadRow(const QString &key, const QString &name, int sizeHintMB);
