@@ -15,6 +15,7 @@ qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/Icons.h               src/Icons.cpp
     src/Program.h
     src/ProgramModel.h        src/ProgramModel.cpp
+    src/ProfileRunner.h       src/ProfileRunner.cpp
     src/InstalledApps.h       src/InstalledApps.cpp
     src/ProgramDelegate.h     src/ProgramDelegate.cpp
     src/DownloadRow.h         src/DownloadRow.cpp

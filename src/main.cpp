@@ -1,5 +1,6 @@
 #include "DownloadManager.h"
 #include "MainWindow.h"
+#include "ProfileRunner.h"
 #include "Snapshot.h"
 #include "Theme.h"
 #include "Translations.h"
@@ -39,7 +40,30 @@ int main(int argc, char *argv[])
                                    u"URL’i indirip İndirilenler/Pars Ofis Araçları altına kaydet ve çık (başsız kontrol)."_s,
                                    u"url"_s);
     parser.addOption(fetch);
+    const QCommandLineOption profile(u"install-profile"_s,
+                                     u"Bir JSON/INI kurulum profilini arayüz açmadan çalıştır ve çık."_s,
+                                     u"file"_s);
+    parser.addOption(profile);
     parser.process(app);
+
+    if (parser.isSet(profile)) {
+        ProfileRunner runner;
+        if (!runner.load(parser.value(profile))) {
+            qCritical("Profile could not be read: %s", qPrintable(parser.value(profile)));
+            return 1;
+        }
+        int exitCode = 0;
+        bool done = false;
+        QObject::connect(&runner, &ProfileRunner::finished, &app, [&](int code) {
+            exitCode = code;
+            done = true;
+            app.exit(code);
+        });
+        runner.run();
+        // A profile made only of dry-run steps finishes before the event loop
+        // starts, where app.exit() has no effect.
+        return done ? exitCode : app.exec();
+    }
 
     if (parser.isSet(fetch)) {
         auto *manager = new DownloadManager(&app);
