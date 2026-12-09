@@ -1,4 +1,4 @@
-; Pars Ofis Araçları - Inno Setup betiği
+﻿; Pars Ofis Araçları - Inno Setup betiği
 ; Derleme: iscc /DPayloadDir="D:\ParsOfisAraclari" packaging\installer.iss
 ; (PayloadDir, windeployqt ile hazırlanmış dağıtım klasörüdür.)
 
@@ -24,7 +24,7 @@ DefaultDirName={autopf}\Pars Ofis Araçları
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir={#OutputDir}
-OutputBaseFilename=Pars Ofis Araçları Setup {#AppVersion}
+OutputBaseFilename=Pars-Ofis-Araclari-Setup-{#AppVersion}
 SetupIconFile=..\resources\app.ico
 UninstallDisplayIcon={app}\{#AppExe}
 LicenseFile=..\LICENSE
