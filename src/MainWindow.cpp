@@ -1325,25 +1325,22 @@ void MainWindow::applyUpdate(const QString &downloadedPath)
         return;
     }
 
-    // A detached batch waits for this process to exit, runs the Setup package
-    // silently (it upgrades the installed copy in place) and starts the app again.
-    const QString appPath = QCoreApplication::applicationFilePath();
-    const QString scriptPath = QDir(QDir::tempPath()).filePath(u"pars-update.bat"_s);
-    QFile script(scriptPath);
-    if (!script.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QMessageBox::warning(this, tr("Güncelleme"), tr("Güncelleme betiği yazılamadı."));
-        return;
-    }
-    QTextStream stream(&script);
-    stream << "@echo off\r\n"
-           << "timeout /t 2 /nobreak >nul\r\n"
-           << "\"" << QDir::toNativeSeparators(downloadedPath)
-           << "\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS\r\n"
-           << "start \"\" \"" << QDir::toNativeSeparators(appPath) << "\"\r\n"
-           << "del \"%~f0\"\r\n";
-    script.close();
-
-    QProcess::startDetached(u"cmd.exe"_s, { u"/c"_s, QDir::toNativeSeparators(scriptPath) });
+    // Windows batch files read Unicode paths in the OEM code page, which breaks
+    // folders such as "Pars Ofis Araçları". PowerShell takes the steps from an
+    // encoded command instead: wait for this process, run the Setup package
+    // silently (it upgrades the installed copy in place) and start the app again.
+    const auto quoted = [](QString path) {
+        return QDir::toNativeSeparators(path).replace(u"'"_s, u"''"_s);
+    };
+    const QString script = u"Wait-Process -Id %1 -ErrorAction SilentlyContinue; "
+                           "Start-Process -FilePath '%2' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CLOSEAPPLICATIONS' -Wait; "
+                           "Start-Process -FilePath '%3'"_s
+                               .arg(QCoreApplication::applicationPid())
+                               .arg(quoted(downloadedPath), quoted(QCoreApplication::applicationFilePath()));
+    const QByteArray encoded = QByteArray(reinterpret_cast<const char *>(script.utf16()), script.size() * 2).toBase64();
+    QProcess::startDetached(u"powershell.exe"_s,
+                            { u"-NoProfile"_s, u"-WindowStyle"_s, u"Hidden"_s, u"-EncodedCommand"_s,
+                              QString::fromLatin1(encoded) });
     close();
 }
 
