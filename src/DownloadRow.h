@@ -2,6 +2,7 @@
 
 #include <QFrame>
 
+class QCheckBox;
 class QLabel;
 class QProgressBar;
 class QToolButton;
@@ -21,10 +22,12 @@ public:
     void setDone();
     void setFailed(const QString &message);
     void setLocalFile(const QString &path);   // enables "show in folder" and "run"
+    void setSilentInstallEnabled(bool enabled);
 
 signals:
     void pauseClicked();
     void cancelClicked();
+    void silentInstallRequested(const QString &path);
 
 private:
     QLabel *m_percent = nullptr;
@@ -34,7 +37,9 @@ private:
     QToolButton *m_cancel = nullptr;
     QToolButton *m_open = nullptr;
     QToolButton *m_run = nullptr;
+    QCheckBox *m_silent = nullptr;
     QPropertyAnimation *m_valueAnimation = nullptr;
     QString m_path;
     bool m_done = false;
+    bool m_silentAllowed = false;
 };

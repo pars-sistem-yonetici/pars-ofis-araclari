@@ -28,3 +28,10 @@ Office Deployment Tool imzası doğrulanamadı: %1	Could not verify the Office D
 Office Deployment Tool imzası doğrulandı.	Office Deployment Tool signature verified.
 Office setup.exe imzası doğrulanamadı: %1	Could not verify the Office setup.exe signature: %1
 Kurulu	Installed
+Sessiz kur	Silent install
+Sessiz kurulum	Silent install
+Sessiz kurulumu başlat	Start silent install
+Kurulumu penceresiz çalıştırır (destekleyen kurulumlar için).	Runs the installer without windows (for installers that support it).
+%1 için sessiz kurulum parametresi tanınamadı; normal kurulum açıldı	Could not recognise silent install arguments for %1; opened the normal installer
+Sessiz kurulum başlatılamadı: %1	Could not start silent install: %1
+%1 sessiz kurulumu başlatıldı	Silent install started for %1

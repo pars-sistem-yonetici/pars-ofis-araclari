@@ -3,6 +3,7 @@
 #include "DeployPage.h"
 #include "DetailPane.h"
 #include "FileVerify.h"
+#include "InstallerArgs.h"
 #include "DownloadManager.h"
 #include "DownloadRow.h"
 #include "Icons.h"
@@ -863,6 +864,9 @@ void MainWindow::startDownload(const QString &id)
 DownloadRow *MainWindow::createDownloadRow(const QString &key, const QString &name, int sizeHintMB)
 {
     auto *row = new DownloadRow(name, sizeHintMB);
+    row->setSilentInstallEnabled(m_model->programById(key) != nullptr);
+    connect(row, &DownloadRow::silentInstallRequested, this,
+            [this, key](const QString &path) { runSilentInstall(key, path); });
     connect(row, &DownloadRow::pauseClicked, this, [this, key] {
         if (m_manager->state(key) == DownloadManager::State::Paused)
             m_manager->resume(key);
@@ -922,6 +926,34 @@ void MainWindow::restoreDownloadSession()
         setTrayExpanded(true);
         updateTrayHeader();
     }
+}
+
+void MainWindow::runSilentInstall(const QString &key, const QString &path)
+{
+    const Program *program = m_model->programById(key);
+    const QString name = program ? program->name : QFileInfo(path).fileName();
+    QStringList args = silentInstallArguments(path);
+    QString executable = path;
+    if (path.endsWith(u".msi"_s, Qt::CaseInsensitive)) {
+        executable = u"msiexec.exe"_s;
+    } else if (args.isEmpty() && program) {
+        const QString wingetId = wingetIdFor(program->id);
+        if (!wingetId.isEmpty()) {
+            executable = u"winget.exe"_s;
+            args = { u"install"_s, u"--id"_s, wingetId, u"-e"_s, u"--silent"_s,
+                     u"--accept-package-agreements"_s, u"--accept-source-agreements"_s };
+        }
+    }
+    if (args.isEmpty()) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+        statusBar()->showMessage(tr("%1 için sessiz kurulum parametresi tanınamadı; normal kurulum açıldı").arg(name), 5000);
+        return;
+    }
+    if (!QProcess::startDetached(executable, args, QFileInfo(path).absolutePath())) {
+        statusBar()->showMessage(tr("Sessiz kurulum başlatılamadı: %1").arg(name), 5000);
+        return;
+    }
+    statusBar()->showMessage(tr("%1 sessiz kurulumu başlatıldı").arg(name), 5000);
 }
 
 void MainWindow::enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB)

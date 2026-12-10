@@ -83,6 +83,7 @@ private:
     void startDownload(const QString &id);
     void enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB);
     DownloadRow *createDownloadRow(const QString &key, const QString &name, int sizeHintMB);
+    void runSilentInstall(const QString &key, const QString &path);
     void saveDownloadSession();
     void restoreDownloadSession();
 

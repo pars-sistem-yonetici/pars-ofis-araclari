@@ -21,6 +21,7 @@ qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/DownloadRow.h         src/DownloadRow.cpp
     src/DownloadManager.h     src/DownloadManager.cpp
     src/FileVerify.h          src/FileVerify.cpp
+    src/InstallerArgs.h       src/InstallerArgs.cpp
     src/DetailPane.h          src/DetailPane.cpp
     src/DeployPage.h          src/DeployPage.cpp
     src/IsoPage.h             src/IsoPage.cpp
