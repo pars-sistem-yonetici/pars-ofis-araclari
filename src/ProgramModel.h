@@ -54,6 +54,7 @@ public:
     explicit ProgramFilterProxy(QObject *parent = nullptr);
 
     void setCategory(int category);   // -1 shows every category
+    void setInstalledOnly(bool installedOnly);
     void setQuery(const QString &query);
 
 protected:
@@ -61,5 +62,6 @@ protected:
 
 private:
     int m_category = -1;
+    bool m_installedOnly = false;
     QString m_query;
 };

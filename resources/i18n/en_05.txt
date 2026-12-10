@@ -27,3 +27,4 @@ SHA-256 doğrulaması başarısız: paket bozuk veya değiştirilmiş. Dosya sil
 Office Deployment Tool imzası doğrulanamadı: %1	Could not verify the Office Deployment Tool signature: %1
 Office Deployment Tool imzası doğrulandı.	Office Deployment Tool signature verified.
 Office setup.exe imzası doğrulanamadı: %1	Could not verify the Office setup.exe signature: %1
+Kurulu	Installed

@@ -516,7 +516,10 @@ QVariant ProgramModel::data(const QModelIndex &index, int role) const
             return QString();
         const QVersionNumber installedVersion = QVersionNumber::fromString(installed);
         const QVersionNumber catalogVersion = QVersionNumber::fromString(program.version);
-        if (!installedVersion.isNull() && !catalogVersion.isNull() && installedVersion < catalogVersion)
+        // Year-like catalog versions ("2019") are product names, not versions,
+        // so they are never compared with the installed build number.
+        if (!installedVersion.isNull() && !catalogVersion.isNull()
+            && catalogVersion.segmentCount() >= 2 && installedVersion < catalogVersion)
             return tr("Güncelleme var");
         return tr("Yüklü");
     }
@@ -572,6 +575,14 @@ void ProgramFilterProxy::setCategory(int category)
     invalidateFilter();
 }
 
+void ProgramFilterProxy::setInstalledOnly(bool installedOnly)
+{
+    if (m_installedOnly == installedOnly)
+        return;
+    m_installedOnly = installedOnly;
+    invalidateFilter();
+}
+
 void ProgramFilterProxy::setQuery(const QString &query)
 {
     if (m_query == query)
@@ -587,6 +598,9 @@ bool ProgramFilterProxy::filterAcceptsRow(int sourceRow, const QModelIndex &) co
         return true;
     const Program &program = model->programAt(sourceRow);
     if (m_category >= 0 && int(program.category) != m_category)
+        return false;
+    if (m_installedOnly
+        && model->data(model->index(sourceRow, 0), ProgramModel::InstalledRole).toString().isEmpty())
         return false;
     const QString query = normalized(m_query.trimmed());
     if (query.isEmpty())

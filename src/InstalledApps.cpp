@@ -64,6 +64,48 @@ const QHash<QString, QStringList> &namePatterns()
     return patterns;
 }
 
+// Office ClickToRun keeps the real product ids and build number in one place,
+// which the uninstall entries do not reliably expose per edition.
+void addClickToRunEntries(QHash<QString, QString> &result)
+{
+#ifdef Q_OS_WIN
+    const QSettings configuration(u"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Office\\ClickToRun\\Configuration"_s,
+                                  QSettings::NativeFormat);
+    const QString version = configuration.value(u"VersionToReport"_s).toString();
+    const QStringList products = configuration.value(u"ProductReleaseIds"_s).toString().split(u',');
+    for (const QString &raw : products) {
+        const QString product = raw.trimmed();
+        if (product.isEmpty())
+            continue;
+        if (product.startsWith(u"O365"_s) || product.startsWith(u"M365"_s)) {
+            result.insert(u"m365"_s, version);
+            continue;
+        }
+        if (product.contains(u"Visio"_s, Qt::CaseInsensitive) && product.contains(u"2024"_s)) {
+            result.insert(u"visio2024"_s, version);
+            continue;
+        }
+        if (product.contains(u"Project"_s, Qt::CaseInsensitive) && product.contains(u"2024"_s)) {
+            result.insert(u"project2024"_s, version);
+            continue;
+        }
+        QString year;
+        for (const QString candidate : { u"2016"_s, u"2019"_s, u"2021"_s, u"2024"_s }) {
+            if (product.contains(candidate)) {
+                year = candidate;
+                break;
+            }
+        }
+        if (year.isEmpty())
+            continue;
+        const bool standard = product.contains(u"Standard"_s, Qt::CaseInsensitive);
+        result.insert(u"office"_s + year + (standard ? u"std"_s : QString()), version);
+    }
+#else
+    Q_UNUSED(result)
+#endif
+}
+
 } // namespace
 
 QHash<QString, QString> installedProgramVersions()
@@ -85,5 +127,6 @@ QHash<QString, QString> installedProgramVersions()
             }
         }
     }
+    addClickToRunEntries(result);
     return result;
 }

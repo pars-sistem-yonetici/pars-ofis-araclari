@@ -244,7 +244,8 @@ MainWindow::MainWindow(QWidget *parent)
             button->setChecked(true);
         m_pages->setCurrentIndex(0);
         fadeIn(m_catalogPage);
-        m_proxy->setCategory(m_selectedCategory);
+        m_proxy->setInstalledOnly(m_selectedCategory == -2);
+        m_proxy->setCategory(m_selectedCategory >= 0 ? m_selectedCategory : -1);
         updateContentState();
         m_search->setFocus(Qt::ShortcutFocusReason);
         m_search->selectAll();
@@ -327,19 +328,21 @@ QWidget *MainWindow::buildSidebar()
     addSection(tr("Kitaplık"));
     const std::pair<int, QString> categories[] = {
         { -1, tr("Tümü") },
+        { -2, tr("Kurulu") },
         { int(Program::Category::Microsoft), tr("Microsoft Office") },
         { int(Program::Category::Office), tr("Ofis Paketleri") },
         { int(Program::Category::Pdf), tr("PDF ve Belgeler") },
         { int(Program::Category::Utility), tr("Yardımcı Araçlar") },
     };
-    const QString categoryIcons[] = { u"grid"_s, u"microsoft"_s, u"package"_s, u"file"_s, u"wrench"_s };
+    const QString categoryIcons[] = { u"grid"_s, u"check"_s, u"microsoft"_s, u"package"_s, u"file"_s, u"wrench"_s };
     int categoryIndex = 0;
     for (const auto &[category, name] : categories) {
         QPushButton *button = addNavButton(name, categoryIcons[categoryIndex++]);
         m_categoryButtons.insert(category, button);
         connect(button, &QPushButton::clicked, this, [this, category] {
             m_selectedCategory = category;
-            m_proxy->setCategory(category);
+            m_proxy->setInstalledOnly(category == -2);
+            m_proxy->setCategory(category >= 0 ? category : -1);
             m_pages->setCurrentIndex(0);
             fadeIn(m_catalogPage);
             updateContentState();
@@ -596,6 +599,7 @@ QWidget *MainWindow::buildCatalogPage()
     connect(reset, &QPushButton::clicked, this, [this] {
         m_search->clear();
         m_selectedCategory = -1;
+        m_proxy->setInstalledOnly(false);
         m_proxy->setCategory(-1);
         if (QPushButton *button = m_categoryButtons.value(-1))
             button->setChecked(true);
