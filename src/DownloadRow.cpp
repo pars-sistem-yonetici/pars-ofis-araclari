@@ -4,7 +4,6 @@
 #include "Program.h"
 #include "Theme.h"
 
-#include <QCheckBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QGridLayout>
@@ -75,10 +74,6 @@ DownloadRow::DownloadRow(const QString &name, int sizeMB, QWidget *parent)
     m_run->setToolTip(tr("Dosyayı çalıştır"));
     m_run->setAccessibleName(tr("İndirilen dosyayı çalıştır"));
     m_run->hide();
-    m_silent = new QCheckBox(tr("Sessiz kur"));
-    m_silent->setToolTip(tr("Kurulumu penceresiz çalıştırır (destekleyen kurulumlar için)."));
-    m_silent->setAccessibleName(tr("Sessiz kurulum"));
-    m_silent->hide();
 
     layout->addWidget(title, 0, 0);
     layout->addWidget(size, 0, 1);
@@ -97,8 +92,7 @@ DownloadRow::DownloadRow(const QString &name, int sizeMB, QWidget *parent)
 
     m_status = new QLabel(tr("İndiriliyor"));
     m_status->setProperty("role", u"meta"_s);
-    layout->addWidget(m_status, 2, 0, 1, 5);
-    layout->addWidget(m_silent, 2, 5, 1, 2, Qt::AlignRight);
+    layout->addWidget(m_status, 2, 0, 1, 7);
 
     connect(m_pause, &QToolButton::clicked, this, &DownloadRow::pauseClicked);
     connect(m_cancel, &QToolButton::clicked, this, &DownloadRow::cancelClicked);
@@ -108,18 +102,8 @@ DownloadRow::DownloadRow(const QString &name, int sizeMB, QWidget *parent)
         QProcess::startDetached(u"explorer.exe"_s, { u"/select,"_s, QDir::toNativeSeparators(m_path) });
     });
     connect(m_run, &QToolButton::clicked, this, [this] {
-        if (m_path.isEmpty())
-            return;
-        if (m_silent->isChecked()) {
-            emit silentInstallRequested(m_path);
-            return;
-        }
-        QDesktopServices::openUrl(QUrl::fromLocalFile(m_path));
-    });
-    connect(m_silent, &QCheckBox::toggled, this, [this](bool checked) {
-        const QString text = checked ? tr("Sessiz kurulumu başlat") : tr("Dosyayı çalıştır");
-        m_run->setToolTip(text);
-        m_run->setAccessibleName(text);
+        if (!m_path.isEmpty())
+            QDesktopServices::openUrl(QUrl::fromLocalFile(m_path));
     });
 }
 
@@ -176,16 +160,6 @@ void DownloadRow::setLocalFile(const QString &path)
     m_path = path;
     m_open->show();
     m_run->show();
-    const bool installer = path.endsWith(u".exe"_s, Qt::CaseInsensitive)
-        || path.endsWith(u".msi"_s, Qt::CaseInsensitive);
-    m_silent->setVisible(m_silentAllowed && installer);
-}
-
-void DownloadRow::setSilentInstallEnabled(bool enabled)
-{
-    m_silentAllowed = enabled;
-    if (!enabled)
-        m_silent->hide();
 }
 
 void DownloadRow::setDone()

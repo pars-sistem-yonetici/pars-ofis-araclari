@@ -4,6 +4,7 @@
 
 #include <QFrame>
 
+class QCheckBox;
 class QLabel;
 class QComboBox;
 class QPushButton;
@@ -22,7 +23,7 @@ public:
     void clear();
 
 signals:
-    void downloadRequested(const QString &id);
+    void downloadRequested(const QString &id, bool silent);
     void siteRequested(const QString &url);
     // Microsoft Office entries: route to the ISO page with these choices.
     void officeSetupRequested(const QString &productId, const QString &languageId, bool x64);
@@ -50,6 +51,7 @@ private:
     QComboBox *m_language = nullptr;
     QComboBox *m_architecture = nullptr;
     QPushButton *m_download = nullptr;
+    QCheckBox *m_silent = nullptr;
     QPushButton *m_officeOptionsButton = nullptr;
     QPushButton *m_winget = nullptr;
     QPushButton *m_site = nullptr;

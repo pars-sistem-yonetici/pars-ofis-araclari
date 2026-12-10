@@ -80,8 +80,9 @@ public:
     void checkForUpdates(bool manual);
 
 private:
-    void startDownload(const QString &id);
-    void enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB);
+    void startDownload(const QString &id, bool silent = false);
+    void enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB,
+                         bool silent = false);
     DownloadRow *createDownloadRow(const QString &key, const QString &name, int sizeHintMB);
     void runSilentInstall(const QString &key, const QString &path);
     void saveDownloadSession();
@@ -125,6 +126,7 @@ private:
 
     DownloadManager *m_manager = nullptr;
     QHash<QString, DownloadRow *> m_downloadRows;
+    QHash<QString, bool> m_silentInstalls;
     QHash<QString, QString> m_customUrls;
     QHash<QString, QString> m_customHashes;
     QJsonArray m_customEntries;

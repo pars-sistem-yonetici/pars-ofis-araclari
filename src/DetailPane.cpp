@@ -5,6 +5,7 @@
 #include "ProgramModel.h"
 #include "Theme.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QGridLayout>
@@ -15,6 +16,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSettings>
 #include <QStyle>
 #include <QVBoxLayout>
 
@@ -174,6 +176,12 @@ DetailPane::DetailPane(QWidget *parent)
     m_download->setIcon(themedIcon(u"download"_s));
     m_download->setIconSize({ 14, 14 });
     m_download->setEnabled(false);
+    m_silent = new QCheckBox(tr("Sessiz kur"));
+    m_silent->setToolTip(tr("Kurulumu penceresiz çalıştırır (destekleyen kurulumlar için)."));
+    m_silent->setAccessibleName(tr("Sessiz kurulum"));
+    m_silent->setChecked(QSettings().value(u"install/silent"_s, false).toBool());
+    connect(m_silent, &QCheckBox::toggled, this,
+            [](bool checked) { QSettings().setValue(u"install/silent"_s, checked); });
     m_officeOptionsButton = new QPushButton(tr("İndirme seçenekleri"));
     m_officeOptionsButton->setIcon(themedIcon(u"sliders"_s));
     m_officeOptionsButton->setIconSize({ 14, 14 });
@@ -193,6 +201,7 @@ DetailPane::DetailPane(QWidget *parent)
     auto *buttons = new QHBoxLayout;
     buttons->setSpacing(Metrics::SpaceSm);
     buttons->addWidget(m_download);
+    buttons->addWidget(m_silent);
     buttons->addWidget(m_site);
     buttons->addStretch(1);
     auto *buttonColumn = new QVBoxLayout;
@@ -213,7 +222,7 @@ DetailPane::DetailPane(QWidget *parent)
             return;
         }
         if (!m_id.isEmpty())
-            emit downloadRequested(m_id);
+            emit downloadRequested(m_id, m_silent->isChecked());
     });
     connect(m_officeOptionsButton, &QPushButton::clicked, this, [this] {
         if (!m_officeProductId.isEmpty())
@@ -246,6 +255,9 @@ void DetailPane::setProgram(const Program &program)
     m_winget->setVisible(m_wingetAvailable && !m_wingetId.isEmpty());
     m_winget->setEnabled(m_wingetAvailable && !m_wingetId.isEmpty());
     m_download->setText(m_officeProductId.isEmpty() ? tr("İndir") : tr("Kur"));
+    // Office installs go through the ODT flow, which has its own settings.
+    m_silent->setVisible(m_officeProductId.isEmpty());
+    m_silent->setEnabled(true);
 
     const QIcon appIcon(u":/appicons/"_s + program.id + u".png"_s);
     const QPixmap appPixmap = appIcon.pixmap(QSize(40, 40), devicePixelRatioF());
@@ -299,6 +311,8 @@ void DetailPane::clear()
     m_winget->hide();
     m_winget->setEnabled(false);
     m_download->setText(tr("İndir"));
+    m_silent->show();
+    m_silent->setEnabled(false);
     m_tile->setPixmap(QPixmap());
     m_tile->setText(u"–"_s);
     m_tile->setProperty("tone", u"accent"_s);

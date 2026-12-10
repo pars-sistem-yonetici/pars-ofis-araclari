@@ -29,8 +29,10 @@ Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
 - **İndirme:** gerçek HTTP indirmeleri; ilerleme, duraklat, sürdür, iptal. Uygulama
   kapansa bile yarım kalan indirme kaldığı yerden devam eder. SHA-256 doğrulama,
   indirme geçmişi, toplu indirme.
-- **Kurulum:** tek tek veya toplu olarak winget ile kurulum. Özel program ekleme
-  ve uzak JSON katalog desteği.
+- **Kurulum:** tek tek veya toplu olarak winget ile kurulum. İndir düğmesinin
+  yanındaki **Sessiz kur** seçeneğiyle kurulum dosyası indirme bitince otomatik ve
+  penceresiz kurulur (MSI, Inno Setup, NSIS, InstallShield, WiX Burn, Squirrel;
+  tanınamazsa winget). Özel program ekleme ve uzak JSON katalog desteği.
 - **Office dağıtımı:** ürün, uygulama, mimari (32/64-bit), dil ve güncelleme kanalı
   seçimi; `configuration.xml` içe/dışa aktarma; profiller; Office Deployment Tool ile
   gerçek `/download` ve `/configure` işlemleri.

@@ -165,6 +165,8 @@ MainWindow::MainWindow(QWidget *parent)
                 }
                 if (DownloadRow *row = m_downloadRows.value(key))
                     row->setLocalFile(path);
+                if (m_silentInstalls.take(key))
+                    runSilentInstall(key, path);
                 statusBar()->showMessage(tr("İndirildi: %1").arg(QDir::toNativeSeparators(path)), 6000);
                 QSettings settings;
                 QJsonArray history = QJsonDocument::fromJson(settings.value(u"downloads/history"_s).toString().toUtf8()).array();
@@ -623,7 +625,8 @@ QWidget *MainWindow::buildCatalogPage()
     connect(m_detail, &DetailPane::wingetRequested, this, [this](const QString &packageId) {
         installWithWinget({ packageId });
     });
-    connect(m_detail, &DetailPane::downloadRequested, this, &MainWindow::startDownload);
+    connect(m_detail, &DetailPane::downloadRequested, this,
+            [this](const QString &id, bool silent) { startDownload(id, silent); });
     connect(m_detail, &DetailPane::siteRequested, this, [this](const QString &url) {
         QDesktopServices::openUrl(QUrl(url));
     });
@@ -733,6 +736,7 @@ QWidget *MainWindow::buildTray()
             if (DownloadRow *row = m_downloadRows.take(key))
                 row->deleteLater();
             m_manager->forgetFinished(key);
+            m_silentInstalls.remove(key);
         }
         if (m_downloadRows.isEmpty())
             m_tray->hide();
@@ -845,7 +849,7 @@ void MainWindow::fadeIn(QWidget *widget)
     animation->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
-void MainWindow::startDownload(const QString &id)
+void MainWindow::startDownload(const QString &id, bool silent)
 {
     const Program *program = m_model->programById(id);
     if (!program)
@@ -858,15 +862,12 @@ void MainWindow::startDownload(const QString &id)
         statusBar()->showMessage(tr("%1 için resmi indirme sayfası açıldı").arg(program->name), 4000);
         return;
     }
-    enqueueDownload(id, program->name, QUrl(url), program->sizeMB);
+    enqueueDownload(id, program->name, QUrl(url), program->sizeMB, silent);
 }
 
 DownloadRow *MainWindow::createDownloadRow(const QString &key, const QString &name, int sizeHintMB)
 {
     auto *row = new DownloadRow(name, sizeHintMB);
-    row->setSilentInstallEnabled(m_model->programById(key) != nullptr);
-    connect(row, &DownloadRow::silentInstallRequested, this,
-            [this, key](const QString &path) { runSilentInstall(key, path); });
     connect(row, &DownloadRow::pauseClicked, this, [this, key] {
         if (m_manager->state(key) == DownloadManager::State::Paused)
             m_manager->resume(key);
@@ -875,6 +876,7 @@ DownloadRow *MainWindow::createDownloadRow(const QString &key, const QString &na
     });
     connect(row, &DownloadRow::cancelClicked, this, [this, key] {
         m_manager->cancel(key);
+        m_silentInstalls.remove(key);
         if (DownloadRow *old = m_downloadRows.take(key))
             old->deleteLater();
         if (m_downloadRows.isEmpty())
@@ -956,7 +958,8 @@ void MainWindow::runSilentInstall(const QString &key, const QString &path)
     statusBar()->showMessage(tr("%1 sessiz kurulumu başlatıldı").arg(name), 5000);
 }
 
-void MainWindow::enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB)
+void MainWindow::enqueueDownload(const QString &key, const QString &name, const QUrl &url, int sizeHintMB,
+                                 bool silent)
 {
     if (m_downloadRows.contains(key)) {
         const DownloadManager::State state = m_manager->state(key);
@@ -973,6 +976,7 @@ void MainWindow::enqueueDownload(const QString &key, const QString &name, const 
         m_manager->forgetFinished(key);
     }
 
+    m_silentInstalls.insert(key, silent);
     auto *row = createDownloadRow(key, name, sizeHintMB);
     fadeIn(row);
 
