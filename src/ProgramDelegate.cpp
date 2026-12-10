@@ -79,7 +79,9 @@ void ProgramDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
         painter->drawText(tileRect, Qt::AlignCenter, index.data(ProgramModel::MonogramRole).toString());
     }
 
-    // Licence pill, right aligned.
+    // Licence pill, right aligned. The installed badge sits on the vendor line
+    // at the same edge, so the pill moves up to the name line when both exist
+    // instead of overlapping the badge.
     const auto license = Program::License(index.data(ProgramModel::LicenseRole).toInt());
     const QString pillText = licenseLabel(license);
     QColor tone = t.accentText;
@@ -92,8 +94,22 @@ void ProgramDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
     const QFontMetrics smallMetrics(small);
     const QSize pillSize(smallMetrics.horizontalAdvance(pillText) + 2 * Metrics::SpaceSm,
                          smallMetrics.height() + Metrics::SpaceXs / 2);
-    const QRect pillRect(content.right() - pillSize.width() + 1,
-                         content.center().y() - pillSize.height() / 2,
+
+    const int textLeft = tileRect.right() + Metrics::SpaceMd;
+    QFont strong = opt.font;
+    strong.setWeight(QFont::DemiBold);
+    strong.setPointSizeF(opt.font.pointSizeF() * 1.05);
+    const QFontMetrics strongMetrics(strong);
+    const QFontMetrics bodyMetrics(opt.font);
+    const int lineGap = 1;
+    const int blockHeight = strongMetrics.height() + lineGap + bodyMetrics.height();
+    const int blockTop = content.center().y() - blockHeight / 2;
+
+    const QString installed = index.data(ProgramModel::InstalledRole).toString();
+    const int pillY = installed.isEmpty()
+        ? content.center().y() - pillSize.height() / 2
+        : blockTop + (strongMetrics.height() - pillSize.height()) / 2;
+    const QRect pillRect(content.right() - pillSize.width() + 1, pillY,
                          pillSize.width(), pillSize.height());
     painter->setPen(Qt::NoPen);
     painter->setBrush(Theme::mix(t.surface, tone, 0.16));
@@ -103,16 +119,8 @@ void ProgramDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
     painter->drawText(pillRect, Qt::AlignCenter, pillText);
 
     // Name and vendor share the remaining width and elide instead of clipping.
-    const int textLeft = tileRect.right() + Metrics::SpaceMd;
     const int textWidth = pillRect.left() - Metrics::SpaceMd - textLeft;
-    QFont strong = opt.font;
-    strong.setWeight(QFont::DemiBold);
-    strong.setPointSizeF(opt.font.pointSizeF() * 1.05);
-    const QFontMetrics strongMetrics(strong);
-    const QFontMetrics bodyMetrics(opt.font);
-    const int lineGap = 1;
-    const int blockHeight = strongMetrics.height() + lineGap + bodyMetrics.height();
-    int y = content.center().y() - blockHeight / 2;
+    int y = blockTop;
 
     painter->setFont(strong);
     painter->setPen(enabled ? t.text : t.textDisabled);
@@ -124,7 +132,6 @@ void ProgramDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
     painter->setPen(enabled ? t.textMuted : t.textDisabled);
 
     // Installed/update badge sits at the right of the vendor line.
-    const QString installed = index.data(ProgramModel::InstalledRole).toString();
     int vendorWidth = textWidth;
     QRect installedRect;
     if (!installed.isEmpty()) {
