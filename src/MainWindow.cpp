@@ -91,6 +91,13 @@ QLabel *label(const QString &text, const char *role)
     return widget;
 }
 
+QString psQuote(const QString &value)
+{
+    QString escaped = value;
+    escaped.replace(u'\'', u"''"_s);
+    return u"'"_s + escaped + u"'"_s;
+}
+
 QString sha256OfFile(const QString &path)
 {
     QFile file(path);
@@ -951,10 +958,65 @@ void MainWindow::runSilentInstall(const QString &key, const QString &path)
         statusBar()->showMessage(tr("%1 için sessiz kurulum parametresi tanınamadı; normal kurulum açıldı").arg(name), 5000);
         return;
     }
-    if (!QProcess::startDetached(executable, args, QFileInfo(path).absolutePath())) {
-        statusBar()->showMessage(tr("Sessiz kurulum başlatılamadı: %1").arg(name), 5000);
+    if (m_installProcess) {
+        statusBar()->showMessage(tr("Başka bir kurulum sürüyor; %1 başlatılmadı").arg(name), 5000);
         return;
     }
+
+    // Start-Process goes through ShellExecute, so Windows can show the UAC
+    // prompt when the installer needs administrator rights, and -Wait gives us
+    // the installer's exit code when it finishes.
+    QStringList quoted;
+    quoted.reserve(args.size());
+    for (const QString &arg : args)
+        quoted.append(psQuote(arg));
+    const QString script =
+        u"$p = Start-Process -FilePath %1 -ArgumentList %2 -Wait -PassThru; if ($p) { exit $p.ExitCode } else { exit 1 }"_s
+            .arg(psQuote(executable), quoted.join(u','));
+    const QByteArray encoded = QByteArray(reinterpret_cast<const char *>(script.utf16()), script.size() * 2).toBase64();
+
+    auto *process = new QProcess(this);
+    m_installProcess = process;
+    process->setWorkingDirectory(QFileInfo(path).absolutePath());
+    connect(process, &QProcess::finished, this,
+            [this, process, key, name](int code, QProcess::ExitStatus status) {
+                m_installProcess = nullptr;
+                process->deleteLater();
+                // 3010 and 1641 mean success with a pending restart.
+                const bool success = status == QProcess::NormalExit
+                    && (code == 0 || code == 3010 || code == 1641);
+                if (DownloadRow *row = m_downloadRows.value(key))
+                    row->setStatusText(success ? tr("Kuruldu · Yüklü") : tr("Kurulum başarısız"));
+                if (!success) {
+                    statusBar()->showMessage(tr("%1 kurulumu başarısız (kod %2)").arg(name).arg(code), 8000);
+                    if (m_trayIcon)
+                        m_trayIcon->showMessage(tr("Kurulum başarısız"), name, QSystemTrayIcon::Warning, 6000);
+                    return;
+                }
+                // Refresh from the registry first, then make sure the program
+                // is shown as installed even when its uninstall entry is named
+                // in a way the detector does not recognise.
+                m_model->refreshInstalled();
+                m_model->markInstalled(key);
+                const QModelIndex current = m_list->currentIndex();
+                if (current.isValid() && current.data(ProgramModel::IdRole).toString() == key)
+                    m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
+                statusBar()->showMessage(tr("%1 kuruldu").arg(name), 6000);
+                if (m_trayIcon)
+                    m_trayIcon->showMessage(tr("Kurulum tamamlandı"),
+                                            tr("%1 kuruldu; katalogda yüklü olarak işaretlendi.").arg(name),
+                                            QSystemTrayIcon::Information, 6000);
+            });
+    connect(process, &QProcess::errorOccurred, this, [this, process, name](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        m_installProcess = nullptr;
+        process->deleteLater();
+        statusBar()->showMessage(tr("Sessiz kurulum başlatılamadı: %1").arg(name), 5000);
+    });
+    process->start(u"powershell.exe"_s,
+                   { u"-NoProfile"_s, u"-WindowStyle"_s, u"Hidden"_s, u"-EncodedCommand"_s,
+                     QString::fromLatin1(encoded) });
     statusBar()->showMessage(tr("%1 sessiz kurulumu başlatıldı").arg(name), 5000);
 }
 

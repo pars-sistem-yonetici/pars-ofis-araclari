@@ -22,6 +22,7 @@ class QToolButton;
 class QVBoxLayout;
 class QPropertyAnimation;
 class QSystemTrayIcon;
+class QProcess;
 class DeployPage;
 class DetailPane;
 class DownloadManager;
@@ -120,6 +121,7 @@ private:
     QToolButton *m_clearDone = nullptr;
     QPropertyAnimation *m_trayAnimation = nullptr;
     QSystemTrayIcon *m_trayIcon = nullptr;
+    QProcess *m_installProcess = nullptr;
     bool m_updatePending = false;
     QString m_updateSha256;
     bool m_animate = true;

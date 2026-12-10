@@ -39,6 +39,11 @@ public:
     const Program *programById(const QString &id) const;
     int countInCategory(Program::Category category) const;
     void addProgram(const Program &program);
+    // Re-reads the installed programs from the system (after an install).
+    void refreshInstalled();
+    // Marks a program as installed even when its uninstall entry is not
+    // recognised by name.
+    void markInstalled(const QString &id);
 
 private:
     QList<Program> m_programs;

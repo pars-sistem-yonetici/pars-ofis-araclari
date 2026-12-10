@@ -511,9 +511,11 @@ QVariant ProgramModel::data(const QModelIndex &index, int role) const
     case IconRole:
         return u":/appicons/"_s + program.id + u".png"_s;
     case InstalledRole: {
+        if (!m_installed.contains(program.id))
+            return QString();
         const QString installed = m_installed.value(program.id);
         if (installed.isEmpty())
-            return QString();
+            return tr("Yüklü");
         const QVersionNumber installedVersion = QVersionNumber::fromString(installed);
         const QVersionNumber catalogVersion = QVersionNumber::fromString(program.version);
         // Year-like catalog versions ("2019") are product names, not versions,
@@ -557,6 +559,26 @@ void ProgramModel::addProgram(const Program &program)
     beginInsertRows({}, int(m_programs.size()), int(m_programs.size()));
     m_programs.append(program);
     endInsertRows();
+}
+
+void ProgramModel::refreshInstalled()
+{
+    m_installed = installedProgramVersions();
+    if (!m_programs.isEmpty())
+        emit dataChanged(index(0, 0), index(int(m_programs.size()) - 1, 0), { InstalledRole });
+}
+
+void ProgramModel::markInstalled(const QString &id)
+{
+    if (m_installed.contains(id))
+        return;
+    m_installed.insert(id, QString());
+    for (int row = 0; row < m_programs.size(); ++row) {
+        if (m_programs.at(row).id == id) {
+            emit dataChanged(index(row, 0), index(row, 0), { InstalledRole });
+            break;
+        }
+    }
 }
 
 ProgramFilterProxy::ProgramFilterProxy(QObject *parent)

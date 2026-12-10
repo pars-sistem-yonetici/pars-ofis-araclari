@@ -35,3 +35,10 @@ Kurulumu penceresiz çalıştırır (destekleyen kurulumlar için).	Runs the ins
 %1 için sessiz kurulum parametresi tanınamadı; normal kurulum açıldı	Could not recognise silent install arguments for %1; opened the normal installer
 Sessiz kurulum başlatılamadı: %1	Could not start silent install: %1
 %1 sessiz kurulumu başlatıldı	Silent install started for %1
+Kuruldu · Yüklü	Installed · Ready
+Kurulum başarısız	Installation failed
+%1 kurulumu başarısız (kod %2)	Installation of %1 failed (code %2)
+%1 kuruldu	%1 installed
+Kurulum tamamlandı	Installation complete
+%1 kuruldu; katalogda yüklü olarak işaretlendi.	%1 installed and marked as installed in the catalog.
+Başka bir kurulum sürüyor; %1 başlatılmadı	Another installation is running; %1 was not started
