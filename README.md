@@ -138,13 +138,66 @@ iscc /DPayloadDir="<dağıtım klasörü>" /DOutputDir="<çıktı klasörü>" pa
 - Office onarımı ve kanal değişikliği kurulu Office'i değiştirir; bu işlemler yalnızca kullanıcı düğmeye bastığında çalışır. Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir.
 - Office lisansları Microsoft hesabından yönetilir; bu uygulama lisans etkinleştirmez.
 
-## English summary
+## English
 
-Pars Ofis Araçları is a Windows desktop app (Qt 6 Widgets, C++17) for Microsoft Office
-deployment, downloading and installing office software, reading Office license status
-and converting documents to PDF. The UI is available in Turkish and English. Download
-the Setup or Portable package from the
-[latest release](https://github.com/pars-sistem-yonetici/pars-ofis-araclari/releases/latest).
+Pars Ofis Araçları is a Windows desktop app that brings Microsoft Office deployment, downloading and installing office software, reading Office licence status and document conversion into one window. It is written in C++17 with Qt 6 Widgets, and the interface is available in Turkish and English.
+
+### Features
+
+- **Catalog:** 29 programs in four categories (Microsoft Office, Office suites, PDF and documents, Utilities), Turkish-tolerant search, sorting, details and installed badges. The **Installed** filter lists only what is on this computer, including Office ClickToRun products.
+- **Downloads:** real HTTP downloads with progress, pause, resume and cancel; unfinished downloads continue after a restart. SHA-256 verification, download history and bulk download.
+- **Installs:** per-program or bulk winget installs, plus a **Silent install** box next to the Download button: once the download finishes the installer runs without windows (MSI, Inno Setup, NSIS, InstallShield, WiX Burn, Squirrel; winget as a fallback). The result is reported and the program is marked as installed. Custom programs and a remote JSON catalog are supported.
+- **Office deployment:** product, app, architecture, language and update channel selection; `configuration.xml` import/export; profiles; real ODT `/download` and `/configure`.
+- **ISO:** download the installation files and build an ISO with `oscdimg`.
+- **Licences (read-only):** Office licence status via `ospp.vbs`, installed Office version and update channel, KMS port 1688 connectivity test, in-place repair and update channel change through ODT (Microsoft 365 subscriptions only). It never activates or changes a licence.
+- **Document conversion:** Word, Excel and PowerPoint to PDF using the installed Office.
+- **App:** light/dark theme, Turkish/English UI without a restart, command palette, notifications, single instance, update checks from GitHub releases, settings import/export.
+
+### Download
+
+Pick one of the two packages on the release page:
+
+- `Pars-Ofis-Araclari-Setup-1.2.0.exe`: installer with a Start menu shortcut and an uninstall entry; per-user, no administrator rights needed.
+- `Pars-Ofis-Araclari-Portable-1.2.0.zip`: portable build; extract it and run `ParsOfisAraclari.exe`.
+
+### Requirements
+
+- Windows 10 or 11 (64-bit)
+- Microsoft Office for licence and document conversion features, or an internet connection for downloads
+- `oscdimg` from the Windows ADK for ISO creation (optional)
+
+### Build
+
+Requirements: Qt 6.5 or newer (Widgets, Svg, Concurrent, Network), CMake 3.21+, a C++17 compiler (MSVC or MinGW) and Ninja.
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/<kit>
+cmake --build build
+```
+
+For the Setup package, deploy with `windeployqt` first, then run Inno Setup 6:
+
+```bash
+iscc /DPayloadDir="<deployment folder>" /DOutputDir="<output folder>" packaging/installer.iss
+```
+
+### Command line
+
+| Command | Description |
+|---|---|
+| `ParsOfisAraclari.exe --snapshot <folder>` | Writes light and dark theme window snapshots as PNG |
+| `ParsOfisAraclari.exe --fetch <url>` | Downloads a URL without opening the UI |
+| `ParsOfisAraclari.exe --install-profile <file>` | Runs a JSON/INI install profile headlessly (for RMM tools) |
+
+A profile example and the key table are in the Turkish section above and on the wiki's [Automation](https://github.com/pars-sistem-yonetici/pars-ofis-araclari/wiki/Automation) page.
+
+### Limitations
+
+- Office installation media is several GB; a full ODT download and install has not been tested end to end in every environment.
+- ISO creation needs the Windows ADK `oscdimg` tool, which is not installed on this machine.
+- Update checks use the latest GitHub release; the Setup package is verified against GitHub's SHA-256 digest before it runs.
+- Office repair and channel changes modify the installed Office and only run when the user presses the button. Channel changes are supported only for Microsoft 365 subscriptions.
+- Office licences are managed from your Microsoft account; this app does not activate licences.
 
 ## Lisans
 
