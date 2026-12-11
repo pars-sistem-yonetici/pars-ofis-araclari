@@ -18,6 +18,7 @@ public:
     explicit DetailPane(QWidget *parent = nullptr);
 
     void setProgram(const Program &program);
+    void setDownloadUrl(const QString &url);
     void setInstalledStatus(const QString &status);
     void setWingetAvailable(bool available);
     void clear();
@@ -34,6 +35,7 @@ signals:
 
 private:
     void setPill(QLabel *label, const QString &text, const QString &tone);
+    void updateDownloadLabel();
 
     QLabel *m_tile = nullptr;
     QLabel *m_name = nullptr;
@@ -57,6 +59,7 @@ private:
     QPushButton *m_site = nullptr;
     QString m_id;
     QString m_url;
+    QString m_downloadUrl;
     QString m_officeProductId;
     QString m_wingetId;
     bool m_wingetAvailable = false;

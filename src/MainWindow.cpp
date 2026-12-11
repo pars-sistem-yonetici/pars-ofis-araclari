@@ -592,7 +592,10 @@ QWidget *MainWindow::buildCatalogPage()
                 if (!current.isValid())
                     return;
                 const QModelIndex source = m_proxy->mapToSource(current);
-                m_detail->setProgram(m_model->programAt(source.row()));
+                const Program &program = m_model->programAt(source.row());
+                m_detail->setProgram(program);
+                const QString custom = m_customUrls.value(program.id);
+                m_detail->setDownloadUrl(custom.isEmpty() ? downloadUrlFor(program.id) : custom);
                 m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
             });
     connect(m_list, &QListView::activated, this, [this](const QModelIndex &index) {
@@ -875,7 +878,14 @@ void MainWindow::startDownload(const QString &id, bool silent)
     const QString custom = m_customUrls.value(id);
     const QString url = custom.isEmpty() ? downloadUrlFor(id) : custom;
     if (url.isEmpty()) {
-        // No stable direct link: the vendor page is the honest destination.
+        // No stable direct link: install through winget when possible instead
+        // of sending the user to the vendor's download page.
+        const QString wingetId = wingetIdFor(id);
+        if (!wingetId.isEmpty()) {
+            installWithWinget({ wingetId }, silent);
+            statusBar()->showMessage(tr("%1 winget ile kuruluyor").arg(program->name), 4000);
+            return;
+        }
         QDesktopServices::openUrl(QUrl(program->site));
         statusBar()->showMessage(tr("%1 için resmi indirme sayfası açıldı").arg(program->name), 4000);
         return;
@@ -1297,7 +1307,7 @@ void MainWindow::showCommandPalette()
         commands[chosen].run();
 }
 
-void MainWindow::installWithWinget(const QStringList &packageIds)
+void MainWindow::installWithWinget(const QStringList &packageIds, bool silent)
 {
     if (packageIds.isEmpty())
         return;
@@ -1328,7 +1338,7 @@ void MainWindow::installWithWinget(const QStringList &packageIds)
     process->setProcessChannelMode(QProcess::MergedChannels);
 
     auto remaining = QSharedPointer<QStringList>::create(packageIds);
-    const auto startNext = [process, remaining, log, cancel, closeButton]() {
+    const auto startNext = [process, remaining, log, cancel, closeButton, silent]() {
         if (remaining->isEmpty()) {
             log->appendPlainText(tr("Tüm kurulumlar tamamlandı."));
             cancel->setEnabled(false);
@@ -1337,8 +1347,11 @@ void MainWindow::installWithWinget(const QStringList &packageIds)
         }
         const QString id = remaining->takeFirst();
         log->appendPlainText(tr("winget install --id %1").arg(id));
-        process->start(u"winget.exe"_s, { u"install"_s, u"--id"_s, id, u"-e"_s,
-                                          u"--accept-source-agreements"_s, u"--accept-package-agreements"_s });
+        QStringList args { u"install"_s, u"--id"_s, id, u"-e"_s,
+                           u"--accept-source-agreements"_s, u"--accept-package-agreements"_s };
+        if (silent)
+            args.append(u"--silent"_s);
+        process->start(u"winget.exe"_s, args);
     };
 
     connect(process, &QProcess::readyRead, dialog, [process, log] {

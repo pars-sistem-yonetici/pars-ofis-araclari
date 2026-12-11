@@ -73,7 +73,7 @@ private:
     void loadCustomPrograms();
     void loadRemotePrograms();
     void showCommandPalette();
-    void installWithWinget(const QStringList &packageIds);
+    void installWithWinget(const QStringList &packageIds, bool silent = false);
     void applyUpdate(const QString &downloadedPath);
     void handleUpdate(const UpdateInfo &info, bool manual);
 

@@ -47,5 +47,7 @@ Varsayılan	Default
 İndirme klasörünü seç	Choose the download folder
 İndirme klasörü değiştirildi	Download folder changed
 İndirme klasörü varsayılana döndü	Download folder reset to default
-İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır.	Downloads are saved to the selected download folder; for programs without a direct link the official download page opens.
+İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlar winget ile kurulur, winget yoksa resmi indirme sayfası açılır.	Downloads are saved to the selected download folder; programs without a direct link are installed with winget, or with the official download page when winget is unavailable.
 Pars Ofis Araçları; Office dağıtımı, yazılım indirme ve lisans işlemleri için bir masaüstü uygulaması.	Pars Ofis Araçları is a desktop app for Office deployment, software downloads and licence tasks.
+Resmi indirme sayfasını açar	Opens the official download page
+%1 winget ile kuruluyor	Installing %1 with winget

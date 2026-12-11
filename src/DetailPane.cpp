@@ -166,7 +166,7 @@ DetailPane::DetailPane(QWidget *parent)
 
     layout->addStretch(1);
 
-    auto *note = new QLabel(tr("İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır."));
+    auto *note = new QLabel(tr("İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlar winget ile kurulur, winget yoksa resmi indirme sayfası açılır."));
     note->setProperty("role", u"meta"_s);
     note->setWordWrap(true);
     layout->addWidget(note);
@@ -254,7 +254,8 @@ void DetailPane::setProgram(const Program &program)
     m_wingetId = wingetIdFor(program.id);
     m_winget->setVisible(m_wingetAvailable && !m_wingetId.isEmpty());
     m_winget->setEnabled(m_wingetAvailable && !m_wingetId.isEmpty());
-    m_download->setText(m_officeProductId.isEmpty() ? tr("İndir") : tr("Kur"));
+    m_downloadUrl = downloadUrlFor(program.id);
+    updateDownloadLabel();
     // Office installs go through the ODT flow, which has its own settings.
     m_silent->setVisible(m_officeProductId.isEmpty());
     m_silent->setEnabled(true);
@@ -288,6 +289,33 @@ void DetailPane::setProgram(const Program &program)
 
     m_download->setEnabled(true);
     m_site->setEnabled(!program.site.isEmpty());
+}
+
+void DetailPane::setDownloadUrl(const QString &url)
+{
+    m_downloadUrl = url;
+    updateDownloadLabel();
+}
+
+void DetailPane::updateDownloadLabel()
+{
+    if (!m_officeProductId.isEmpty()) {
+        m_download->setText(tr("Kur"));
+        m_download->setToolTip({});
+        return;
+    }
+    if (!m_downloadUrl.isEmpty()) {
+        m_download->setText(tr("İndir"));
+        m_download->setToolTip({});
+        return;
+    }
+    if (!m_wingetId.isEmpty()) {
+        m_download->setText(tr("Kur"));
+        m_download->setToolTip(tr("winget ile kur"));
+        return;
+    }
+    m_download->setText(tr("Resmi site"));
+    m_download->setToolTip(tr("Resmi indirme sayfasını açar"));
 }
 
 void DetailPane::setInstalledStatus(const QString &status)
