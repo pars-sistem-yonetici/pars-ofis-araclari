@@ -6,6 +6,11 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <b:include data="blog" name="all-head-content"/>
   <title><data:blog.pageTitle/></title>
+  <link href="https://raw.githubusercontent.com/pars-sistem-yonetici/pars-ofis-araclari/main/resources/icons/app.png" rel="icon" sizes="256x256" type="image/png"/>
+  <link href="https://raw.githubusercontent.com/pars-sistem-yonetici/pars-ofis-araclari/main/resources/icons/app.png" rel="apple-touch-icon"/>
+  <meta content="Pars Ofis Araçları" property="og:site_name"/>
+  <meta content="Office dağıtımı ve ofis yazılımları tek pencerede." property="og:description"/>
+  <meta content="https://raw.githubusercontent.com/pars-sistem-yonetici/pars-ofis-araclari/main/resources/icons/app.png" property="og:image"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <b:skin><![CDATA[
     :root {

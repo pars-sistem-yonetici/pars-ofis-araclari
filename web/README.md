@@ -17,6 +17,10 @@
 - Ekran görüntüleri ve uygulama ikonu GitHub deposundan (raw) yüklenir; depo dalı `main` olduğu sürece güncel kalır.
 - İndirme düğmeleri her zaman en son sürüme (`releases/latest`) gider.
 
+## Site simgesi (favicon)
+
+Tema, sekme simgesi ve paylaşım görseli olarak uygulama ikonunu (`resources/icons/app.png`) GitHub'dan yükler. Blogger ayrıca kendi favicon ayarını da sunar: **Ayarlar > Site simgesi** bölümüne `resources/app.ico` dosyasını yüklemek, temadan bağımsız olarak tarayıcı sekmesinde aynı simgeyi gösterir.
+
 ## Dosyayı doğrulama
 
 XML biçimini kontrol etmek için:
