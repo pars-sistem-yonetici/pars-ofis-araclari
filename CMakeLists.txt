@@ -63,8 +63,11 @@ qt_add_resources(ParsOfisAraclari "assets"
         resources/icons/drive.svg
         resources/icons/external.svg
         resources/icons/file.svg
+        resources/icons/folder.svg
+        resources/icons/globe.svg
         resources/icons/grid.svg
         resources/icons/key.svg
+        resources/icons/refresh.svg
         resources/icons/maximize.svg
         resources/icons/microsoft.svg
         resources/icons/minimize.svg

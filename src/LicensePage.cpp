@@ -1,5 +1,6 @@
 #include "LicensePage.h"
 
+#include "Icons.h"
 #include "OfficeSetup.h"
 #include "Theme.h"
 #include "Ui.h"
@@ -30,13 +31,14 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
-QFrame *card(const QString &title, const QString &subtitle)
+QFrame *card(const QString &title, const QString &subtitle, const QString &iconName = {})
 {
     auto *frame = uiCard();
     auto *layout = new QVBoxLayout(frame);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(title, "heading"));
+    layout->addWidget(iconName.isEmpty() ? uiLabel(title, "heading")
+                                         : uiHeading(title, themedIcon(iconName)));
     if (!subtitle.isEmpty()) {
         auto *sub = uiLabel(subtitle, "muted");
         sub->setWordWrap(true);
@@ -258,7 +260,7 @@ LicensePage::LicensePage(QWidget *parent)
     layout->setSpacing(Metrics::SpaceLg);
 
     auto *productsCard = card(tr("Kurulu Office ürünleri"),
-                              tr("Windows kayıt defterinde bulunan Office bileşenleri."));
+                              tr("Windows kayıt defterinde bulunan Office bileşenleri."), u"microsoft"_s);
     auto *productsLayout = static_cast<QVBoxLayout *>(productsCard->layout());
     m_productLayout = new QVBoxLayout;
     m_productLayout->setSpacing(Metrics::SpaceSm);
@@ -266,7 +268,7 @@ LicensePage::LicensePage(QWidget *parent)
     layout->addWidget(productsCard);
 
     auto *licensesCard = card(tr("Lisanslar (OSPP)"),
-                              tr("ospp.vbs üzerinden okunan lisans durumları."));
+                              tr("ospp.vbs üzerinden okunan lisans durumları."), u"key"_s);
     auto *licensesLayout = static_cast<QVBoxLayout *>(licensesCard->layout());
     m_licenseLayout = new QVBoxLayout;
     m_licenseLayout->setSpacing(Metrics::SpaceSm);
@@ -274,7 +276,7 @@ LicensePage::LicensePage(QWidget *parent)
     layout->addWidget(licensesCard);
 
     auto *channelCard = card(tr("Office güncelleme kanalı"),
-                             tr("ClickToRun yapılandırmasından okunan sürüm ve kanal bilgisi."));
+                             tr("ClickToRun yapılandırmasından okunan sürüm ve kanal bilgisi."), u"sliders"_s);
     auto *channelLayout = static_cast<QVBoxLayout *>(channelCard->layout());
     const QSettings clickToRun(u"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Office\\ClickToRun\\Configuration"_s,
                                QSettings::NativeFormat);
@@ -298,7 +300,8 @@ LicensePage::LicensePage(QWidget *parent)
     const QStringList installedProducts = clickToRunProducts();
     const QString installedPlatform = clickToRunValue(u"Platform"_s).trimmed();
     auto *repairCard = card(tr("Office onarımı ve güncelleme kanalı"),
-                            tr("Kurulu Office sürümü Office Deployment Tool ile yerinde onarılır. Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir. Lisanslar etkinleştirilmez veya değiştirilmez."));
+                            tr("Kurulu Office sürümü Office Deployment Tool ile yerinde onarılır. Kanal değişikliği yalnızca Microsoft 365 abonelik ürünlerinde desteklenir. Lisanslar etkinleştirilmez veya değiştirilmez."),
+                            u"wrench"_s);
     auto *repairLayout = static_cast<QVBoxLayout *>(repairCard->layout());
 
     m_channel = new QComboBox;
@@ -373,7 +376,7 @@ LicensePage::LicensePage(QWidget *parent)
     });
     layout->addWidget(repairCard);
 
-    auto *kmsCard = card(tr("KMS testi"), tr("Bir KMS sunucusuna 1688 portundan erişilebiliyor mu?"));
+    auto *kmsCard = card(tr("KMS testi"), tr("Bir KMS sunucusuna 1688 portundan erişilebiliyor mu?"), u"globe"_s);
     auto *kmsLayout = static_cast<QVBoxLayout *>(kmsCard->layout());
     m_kmsHost = new QLineEdit;
     m_kmsHost->setPlaceholderText(tr("kms.sirket.local"));

@@ -39,13 +39,14 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
-QFrame *card(const QString &title, const QString &subtitle)
+QFrame *card(const QString &title, const QString &subtitle, const QString &iconName = {})
 {
     auto *frame = uiCard();
     auto *layout = new QVBoxLayout(frame);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(title, "heading"));
+    layout->addWidget(iconName.isEmpty() ? uiLabel(title, "heading")
+                                         : uiHeading(title, themedIcon(iconName)));
     if (!subtitle.isEmpty()) {
         auto *sub = uiLabel(subtitle, "muted");
         sub->setWordWrap(true);
@@ -78,7 +79,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->setSpacing(Metrics::SpaceLg);
 
     /* ---- Appearance ---- */
-    auto *themeCard = card(tr("Görünüm"), tr("Uygulama sistem temasını izler; buradan sabitleyebilirsin."));
+    auto *themeCard = card(tr("Görünüm"), tr("Uygulama sistem temasını izler; buradan sabitleyebilirsin."), u"sun"_s);
     auto *themeLayout = static_cast<QVBoxLayout *>(themeCard->layout());
     m_theme = new QComboBox;
     m_theme->addItem(tr("Sistemi izle"), int(Theme::Mode::System));
@@ -119,7 +120,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(themeCard);
 
     /* ---- Folders ---- */
-    auto *folderCard = card(tr("İndirme klasörü"), QString());
+    auto *folderCard = card(tr("İndirme klasörü"), QString(), u"folder"_s);
     auto *folderLayout = static_cast<QVBoxLayout *>(folderCard->layout());
     auto *folder = uiLabel(QDir::toNativeSeparators(DownloadManager::downloadDirectory()), "meta");
     folder->setWordWrap(true);
@@ -127,12 +128,37 @@ SettingsPage::SettingsPage(QWidget *parent)
     auto *openFolder = uiButton(tr("Klasörü aç"));
     openFolder->setIcon(themedIcon(u"drive"_s));
     connect(openFolder, &QPushButton::clicked, this, [] { DownloadManager::openDownloadDirectory(); });
+    auto *chooseFolder = uiButton(tr("Değiştir"));
+    chooseFolder->setIcon(themedIcon(u"folder"_s));
+    connect(chooseFolder, &QPushButton::clicked, this, [this, folder] {
+        const QString directory = QFileDialog::getExistingDirectory(
+            this, tr("İndirme klasörünü seç"), DownloadManager::downloadDirectory());
+        if (directory.isEmpty())
+            return;
+        QSettings().setValue(u"downloads/directory"_s, QDir::cleanPath(directory));
+        folder->setText(QDir::toNativeSeparators(DownloadManager::downloadDirectory()));
+        emit downloadFolderChanged(DownloadManager::downloadDirectory());
+        emit statusMessage(tr("İndirme klasörü değiştirildi"));
+    });
+    auto *defaultFolder = uiButton(tr("Varsayılan"));
+    connect(defaultFolder, &QPushButton::clicked, this, [this, folder] {
+        QSettings().remove(u"downloads/directory"_s);
+        folder->setText(QDir::toNativeSeparators(DownloadManager::downloadDirectory()));
+        emit downloadFolderChanged(DownloadManager::downloadDirectory());
+        emit statusMessage(tr("İndirme klasörü varsayılana döndü"));
+    });
+    auto *folderButtons = new QHBoxLayout;
+    folderButtons->setSpacing(Metrics::SpaceSm);
+    folderButtons->addWidget(openFolder);
+    folderButtons->addWidget(chooseFolder);
+    folderButtons->addWidget(defaultFolder);
+    folderButtons->addStretch(1);
     folderLayout->addWidget(folder);
-    folderLayout->addWidget(openFolder, 0, Qt::AlignLeft);
+    folderLayout->addLayout(folderButtons);
     layout->addWidget(folderCard);
 
     /* ---- Download history ---- */
-    auto *historyCard = card(tr("Son indirmeler"), tr("Tamamlanan indirmeler. Bir kayda çift tıklayınca klasörü açılır."));
+    auto *historyCard = card(tr("Son indirmeler"), tr("Tamamlanan indirmeler. Bir kayda çift tıklayınca klasörü açılır."), u"download"_s);
     auto *historyLayout = static_cast<QVBoxLayout *>(historyCard->layout());
     auto *history = new QListWidget;
     history->setMaximumHeight(160);
@@ -163,7 +189,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(historyCard);
 
     /* ---- Remote catalog ---- */
-    auto *remoteCard = card(tr("Uzak katalog"), tr("Bir JSON adresinden katalog girdilerini güncelle."));
+    auto *remoteCard = card(tr("Uzak katalog"), tr("Bir JSON adresinden katalog girdilerini güncelle."), u"external"_s);
     auto *remoteLayout = static_cast<QVBoxLayout *>(remoteCard->layout());
     auto *remoteUrl = new QLineEdit;
     remoteUrl->setPlaceholderText(u"https://ornek.com/katalog.json"_s);
@@ -208,7 +234,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(remoteCard);
 
     /* ---- Updates ---- */
-    auto *updateCard = card(tr("Güncellemeler"), tr("Yeni sürümler GitHub sürüm sayfasından denetlenir."));
+    auto *updateCard = card(tr("Güncellemeler"), tr("Yeni sürümler GitHub sürüm sayfasından denetlenir."), u"refresh"_s);
     auto *updateLayout = static_cast<QVBoxLayout *>(updateCard->layout());
     auto *checkUpdates = uiButton(tr("Güncellemeleri kontrol et"), "primary");
     auto *updateStatus = uiLabel(tr("Geçerli sürüm: %1").arg(QCoreApplication::applicationVersion()), "meta");
@@ -218,7 +244,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(updateCard);
 
     /* ---- Application ---- */
-    auto *appCard = card(tr("Uygulama"), tr("Pars Ofis Araçları, Office dağıtımı ve indirme için bir arayüz prototipi."));
+    auto *appCard = card(tr("Uygulama"), tr("Pars Ofis Araçları; Office dağıtımı, yazılım indirme ve lisans işlemleri için bir masaüstü uygulaması."), u"settings"_s);
     auto *appLayout = static_cast<QVBoxLayout *>(appCard->layout());
     auto *appActions = new QHBoxLayout;
     appActions->setSpacing(Metrics::SpaceSm);
@@ -242,7 +268,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(appCard);
 
     /* ---- Backup ---- */
-    auto *backupCard = card(tr("Ayar yedeği"), tr("Tema, pencere ve son kullanılan ayarları bir dosyaya aktar veya geri yükle."));
+    auto *backupCard = card(tr("Ayar yedeği"), tr("Tema, pencere ve son kullanılan ayarları bir dosyaya aktar veya geri yükle."), u"file"_s);
     auto *backupLayout = static_cast<QVBoxLayout *>(backupCard->layout());
     auto *backupActions = new QHBoxLayout;
     backupActions->setSpacing(Metrics::SpaceSm);
@@ -297,7 +323,7 @@ SettingsPage::SettingsPage(QWidget *parent)
     layout->addWidget(backupCard);
 
     /* ---- Reset settings ---- */
-    auto *resetCard = card(tr("Ayarları sıfırla"), tr("Pencere konumu, tema ve son kullanılan ayarları temizle."));
+    auto *resetCard = card(tr("Ayarları sıfırla"), tr("Pencere konumu, tema ve son kullanılan ayarları temizle."), u"trash"_s);
     auto *resetLayout = static_cast<QVBoxLayout *>(resetCard->layout());
     auto *reset = uiButton(tr("Ayarları sıfırla"), "danger");
     connect(reset, &QPushButton::clicked, this, [this] {

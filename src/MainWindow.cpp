@@ -393,6 +393,7 @@ QWidget *MainWindow::buildSidebar()
     folderCaption->setProperty("role", u"meta"_s);
     auto *folder = new QLabel(QDir::toNativeSeparators(DownloadManager::downloadDirectory()));
     folder->setObjectName(u"downloadPath"_s);
+    m_downloadPath = folder;
     folder->setWordWrap(true);
     QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     mono.setPointSizeF(mono.pointSizeF() * 0.9);
@@ -451,6 +452,10 @@ QWidget *MainWindow::buildContent()
         statusBar()->showMessage(message, 4000);
     });
     connect(m_settingsPage, &SettingsPage::remoteCatalogUpdated, this, &MainWindow::loadRemotePrograms);
+    connect(m_settingsPage, &SettingsPage::downloadFolderChanged, this, [this](const QString &path) {
+        if (m_downloadPath)
+            m_downloadPath->setText(QDir::toNativeSeparators(path));
+    });
     connect(m_settingsPage, &SettingsPage::checkUpdatesRequested, this, [this] { checkForUpdates(true); });
     connect(m_licensePage, &LicensePage::statusMessage, this, [this](const QString &message) {
         statusBar()->showMessage(message, 4000);
@@ -509,6 +514,9 @@ QWidget *MainWindow::buildCatalogPage()
 
     auto *header = new QHBoxLayout;
     header->setSpacing(Metrics::SpaceMd);
+    auto *catalogIcon = new QLabel;
+    catalogIcon->setPixmap(themedIcon(u"package"_s).pixmap(20, 20));
+    header->addWidget(catalogIcon);
     header->addWidget(label(tr("Ofis yazılımları"), "title"));
     m_count = label(QString(), "muted");
     header->addWidget(m_count);
@@ -689,6 +697,9 @@ QWidget *MainWindow::buildTray()
     m_trayChevron->setAccessibleName(tr("İndirme panelini daralt"));
     headLayout->addWidget(m_trayChevron);
 
+    auto *trayIcon = new QLabel;
+    trayIcon->setPixmap(themedIcon(u"download"_s).pixmap(16, 16));
+    headLayout->addWidget(trayIcon);
     auto *title = new QLabel(tr("İndirmeler"));
     title->setProperty("role", u"heading"_s);
     m_trayBadge = new QLabel(u"0"_s);

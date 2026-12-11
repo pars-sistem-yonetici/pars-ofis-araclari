@@ -1,5 +1,6 @@
 #include "IsoPage.h"
 
+#include "Icons.h"
 #include "OfficeProducts.h"
 #include "OfficeSetup.h"
 #include "OfficeUtils.h"
@@ -107,7 +108,7 @@ QWidget *IsoPage::buildSourceCard()
     auto *layout = new QVBoxLayout(card);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(tr("ISO kaynağı"), "heading"));
+    layout->addWidget(uiHeading(tr("ISO kaynağı"), themedIcon(u"disc"_s)));
     layout->addWidget(uiLabel(tr("Hangi Office sürümü, mimari ve dil indirilecek?"), "muted"));
 
     auto *formHolder = new QWidget;
@@ -161,7 +162,7 @@ QWidget *IsoPage::buildSummaryCard()
     auto *layout = new QVBoxLayout(card);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(tr("İndirme özeti"), "heading"));
+    layout->addWidget(uiHeading(tr("İndirme özeti"), themedIcon(u"download"_s)));
 
     m_summary = uiLabel({}, "muted");
     m_summary->setWordWrap(true);
@@ -204,7 +205,7 @@ QWidget *IsoPage::buildSetupCard()
     auto *layout = new QVBoxLayout(card);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(tr("Kurulum dosyalarını indir"), "heading"));
+    layout->addWidget(uiHeading(tr("Kurulum dosyalarını indir"), themedIcon(u"download"_s)));
     auto *sub = uiLabel(tr("Seçili ürün ve dil için Microsoft’un ODT aracıyla gerçek indirme. Birkaç GB tutabilir."), "muted");
     sub->setWordWrap(true);
     layout->addWidget(sub);

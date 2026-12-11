@@ -42,3 +42,10 @@ Kurulum başarısız	Installation failed
 Kurulum tamamlandı	Installation complete
 %1 kuruldu; katalogda yüklü olarak işaretlendi.	%1 installed and marked as installed in the catalog.
 Başka bir kurulum sürüyor; %1 başlatılmadı	Another installation is running; %1 was not started
+Değiştir	Change
+Varsayılan	Default
+İndirme klasörünü seç	Choose the download folder
+İndirme klasörü değiştirildi	Download folder changed
+İndirme klasörü varsayılana döndü	Download folder reset to default
+İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır.	Downloads are saved to the selected download folder; for programs without a direct link the official download page opens.
+Pars Ofis Araçları; Office dağıtımı, yazılım indirme ve lisans işlemleri için bir masaüstü uygulaması.	Pars Ofis Araçları is a desktop app for Office deployment, software downloads and licence tasks.

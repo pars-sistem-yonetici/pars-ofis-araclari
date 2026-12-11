@@ -85,13 +85,14 @@ QString uniquePdfPath(const QString &directory, const QString &source)
     return candidate;
 }
 
-QFrame *card(const QString &title, const QString &subtitle)
+QFrame *card(const QString &title, const QString &subtitle, const QString &iconName = {})
 {
     auto *frame = uiCard();
     auto *layout = new QVBoxLayout(frame);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(title, "heading"));
+    layout->addWidget(iconName.isEmpty() ? uiLabel(title, "heading")
+                                         : uiHeading(title, themedIcon(iconName)));
     if (!subtitle.isEmpty()) {
         auto *sub = uiLabel(subtitle, "muted");
         sub->setWordWrap(true);
@@ -125,7 +126,8 @@ ToolsPage::ToolsPage(QWidget *parent)
 
     /* ---- Hash verification ---- */
     auto *hashCard = card(tr("Dosya doğrulama"),
-                          tr("Bir kurulum dosyasının SHA-256 özetini hesapla ve üreticinin yayımladığı değerle karşılaştır."));
+                          tr("Bir kurulum dosyasının SHA-256 özetini hesapla ve üreticinin yayımladığı değerle karşılaştır."),
+                          u"check"_s);
     auto *hashLayout = static_cast<QVBoxLayout *>(hashCard->layout());
 
     m_filePath = new QLineEdit;
@@ -174,7 +176,8 @@ ToolsPage::ToolsPage(QWidget *parent)
 
     /* ---- Document conversion ---- */
     auto *convertCard = card(tr("Belge dönüştürme"),
-                             tr("Word, Excel ve PowerPoint dosyalarını PDF’e çevirir (kurulu Office gerekir)."));
+                             tr("Word, Excel ve PowerPoint dosyalarını PDF’e çevirir (kurulu Office gerekir)."),
+                             u"file"_s);
     auto *convertLayout = static_cast<QVBoxLayout *>(convertCard->layout());
     m_outputDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
     m_documentSummary = uiLabel(tr("Henüz dosya seçilmedi. Çıktı: %1").arg(QDir::toNativeSeparators(m_outputDir)), "meta");
@@ -204,7 +207,8 @@ ToolsPage::ToolsPage(QWidget *parent)
 
     /* ---- Official tools ---- */
     auto *officialCard = card(tr("Resmi araçlar"),
-                              tr("Office dağıtımı ve sorun giderme için Microsoft’un kendi araçları."));
+                              tr("Office dağıtımı ve sorun giderme için Microsoft’un kendi araçları."),
+                              u"external"_s);
     auto *officialLayout = static_cast<QVBoxLayout *>(officialCard->layout());
     const auto addLink = [officialLayout](const QString &text, const QString &url) {
         auto *button = uiButton(text, "link");

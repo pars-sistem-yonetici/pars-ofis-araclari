@@ -113,6 +113,7 @@ private:
 
     QFrame *m_tray = nullptr;
     QScrollArea *m_trayScroll = nullptr;
+    QLabel *m_downloadPath = nullptr;
     QWidget *m_downloadHost = nullptr;
     QVBoxLayout *m_downloadLayout = nullptr;
     QLabel *m_trayBadge = nullptr;

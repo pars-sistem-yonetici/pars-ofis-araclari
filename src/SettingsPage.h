@@ -15,6 +15,7 @@ public:
 signals:
     void statusMessage(const QString &message);
     void remoteCatalogUpdated();
+    void downloadFolderChanged(const QString &path);
     void checkUpdatesRequested();
 
 private:

@@ -21,7 +21,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPlainTextEdit>
+#include <QPixmap>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollArea>
@@ -33,6 +35,52 @@
 #include <algorithm>
 
 using namespace Qt::StringLiterals;
+
+namespace {
+
+QIcon officeProductIcon(const QString &productId)
+{
+    static const QHash<QString, QString> icons {
+        { u"O365ProPlusRetail"_s, u"m365"_s },
+        { u"O365BusinessRetail"_s, u"m365"_s },
+        { u"ProPlus2024Volume"_s, u"office2024"_s },
+        { u"Standard2024Volume"_s, u"office2024std"_s },
+        { u"ProPlus2021Volume"_s, u"office2021"_s },
+        { u"Standard2021Volume"_s, u"office2021std"_s },
+        { u"ProPlus2019Volume"_s, u"office2019"_s },
+        { u"Standard2019Volume"_s, u"office2019std"_s },
+        { u"ProPlusRetail"_s, u"office2016"_s },
+        { u"VisioPro2024Volume"_s, u"visio2024"_s },
+        { u"VisioPro2021Volume"_s, u"visio2024"_s },
+        { u"ProjectPro2024Volume"_s, u"project2024"_s },
+        { u"ProjectPro2021Volume"_s, u"project2024"_s },
+    };
+    return QIcon(u":/appicons/"_s + icons.value(productId, u"office-current"_s) + u".png"_s);
+}
+
+// Brand-coloured letter tiles for the Office applications, which have no
+// individual logo files in the resources.
+QIcon officeAppIcon(const QString &letter, const QColor &color)
+{
+    QPixmap pixmap(32, 32);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(color);
+    painter.drawRoundedRect(QRectF(1, 1, 30, 30), 8, 8);
+    QFont font = painter.font();
+    font.setBold(true);
+    font.setPixelSize(19);
+    painter.setFont(font);
+    painter.setPen(Qt::white);
+    painter.drawText(pixmap.rect(), Qt::AlignCenter, letter);
+    painter.end();
+    pixmap.setDevicePixelRatio(2);
+    return QIcon(pixmap);
+}
+
+} // namespace
 
 DeployPage::DeployPage(QWidget *parent)
     : QWidget(parent)
@@ -76,7 +124,7 @@ QWidget *DeployPage::buildProductCard()
     auto *layout = new QVBoxLayout(card);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(tr("Ürün ve uygulamalar"), "heading"));
+    layout->addWidget(uiHeading(tr("Ürün ve uygulamalar"), themedIcon(u"microsoft"_s)));
     layout->addWidget(uiLabel(tr("Hangi Office sürümü ve uygulamaları kurulacak?"), "muted"));
 
     auto *formHolder = new QWidget;
@@ -88,7 +136,7 @@ QWidget *DeployPage::buildProductCard()
 
     m_product = new QComboBox;
     for (const OfficeProduct &product : officeProducts())
-        m_product->addItem(product.name, product.id);
+        m_product->addItem(officeProductIcon(product.id), product.name, product.id);
     m_product->setMinimumWidth(240);
     form->addRow(tr("Ürün:"), m_product);
     connect(m_product, &QComboBox::currentIndexChanged, this, [this] {
@@ -102,21 +150,23 @@ QWidget *DeployPage::buildProductCard()
     apps->setHorizontalSpacing(Metrics::SpaceLg);
     apps->setVerticalSpacing(Metrics::SpaceSm);
 
-    struct AppOption { const char *name; const char *id; bool on; };
+    struct AppOption { const char *name; const char *id; const char *letter; const char *color; bool on; };
     const AppOption appOptions[] = {
-        { "Word", "Word", true },
-        { "Excel", "Excel", true },
-        { "PowerPoint", "PowerPoint", true },
-        { "Outlook", "Outlook", true },
-        { "OneNote", "OneNote", true },
-        { "Access", "Access", false },
-        { "Publisher", "Publisher", false },
-        { "Teams", "Teams", false },
+        { "Word", "Word", "W", "#2B579A", true },
+        { "Excel", "Excel", "X", "#217346", true },
+        { "PowerPoint", "PowerPoint", "P", "#D24726", true },
+        { "Outlook", "Outlook", "O", "#0F6CBD", true },
+        { "OneNote", "OneNote", "N", "#7719AA", true },
+        { "Access", "Access", "A", "#A4373A", false },
+        { "Publisher", "Publisher", "P", "#077568", false },
+        { "Teams", "Teams", "T", "#6264A7", false },
     };
     int row = 0;
     int column = 0;
     for (const AppOption &option : appOptions) {
         auto *box = new QCheckBox(tr(option.name));
+        box->setIcon(officeAppIcon(QString::fromLatin1(option.letter), QColor(QString::fromLatin1(option.color))));
+        box->setIconSize({ 16, 16 });
         box->setChecked(option.on);
         m_apps.append({ QString::fromLatin1(option.id), box });
         apps->addWidget(box, row, column);
@@ -139,7 +189,7 @@ QWidget *DeployPage::buildInstallCard()
     auto *layout = new QVBoxLayout(card);
     layout->setContentsMargins(Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg, Metrics::SpaceLg);
     layout->setSpacing(Metrics::SpaceMd);
-    layout->addWidget(uiLabel(tr("Kurulum ayarları"), "heading"));
+    layout->addWidget(uiHeading(tr("Kurulum ayarları"), themedIcon(u"sliders"_s)));
     layout->addWidget(uiLabel(tr("Mimari, dil ve kurulum davranışı."), "muted"));
 
     auto *formHolder = new QWidget;
@@ -201,7 +251,7 @@ QWidget *DeployPage::buildConfigCard()
 
     auto *titleRow = new QHBoxLayout;
     titleRow->setSpacing(Metrics::SpaceMd);
-    titleRow->addWidget(uiLabel(tr("Yapılandırma"), "heading"));
+    titleRow->addWidget(uiHeading(tr("Yapılandırma"), themedIcon(u"file"_s)));
     titleRow->addStretch(1);
     m_summary = uiLabel({}, "muted");
     m_summary->setWordWrap(true);

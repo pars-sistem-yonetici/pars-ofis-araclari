@@ -7,6 +7,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QSettings>
 #include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
@@ -32,6 +33,9 @@ DownloadManager::~DownloadManager()
 
 QString DownloadManager::downloadDirectory()
 {
+    const QString custom = QSettings().value(u"downloads/directory"_s).toString().trimmed();
+    if (!custom.isEmpty())
+        return QDir::cleanPath(custom);
     return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + u"/Pars Ofis Araçları"_s;
 }
 

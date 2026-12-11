@@ -166,7 +166,7 @@ DetailPane::DetailPane(QWidget *parent)
 
     layout->addStretch(1);
 
-    auto *note = new QLabel(tr("İndirmeler İndirilenler/Pars Ofis Araçları klasörüne kaydedilir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır."));
+    auto *note = new QLabel(tr("İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlarda resmi indirme sayfası açılır."));
     note->setProperty("role", u"meta"_s);
     note->setWordWrap(true);
     layout->addWidget(note);
