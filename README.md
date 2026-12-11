@@ -52,9 +52,9 @@ Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
 
 Sürüm sayfasından iki paketten birini seçin:
 
-- `Pars-Ofis-Araclari-Setup-1.2.0.exe`: kurulum sihirbazı, başlat menüsü kısayolu,
+- `Pars-Ofis-Araclari-Setup-1.3.0.exe`: kurulum sihirbazı, başlat menüsü kısayolu,
   kaldırma kaydı. Kullanıcı bazlı kurulum, yönetici izni gerektirmez.
-- `Pars-Ofis-Araclari-Portable-1.2.0.zip`: kurulum gerektirmeyen taşınabilir sürüm.
+- `Pars-Ofis-Araclari-Portable-1.3.0.zip`: kurulum gerektirmeyen taşınabilir sürüm.
   Zip'i açıp `ParsOfisAraclari.exe` dosyasını çalıştırın.
 
 ## Gereksinimler
@@ -157,8 +157,8 @@ Pars Ofis Araçları is a Windows desktop app that brings Microsoft Office deplo
 
 Pick one of the two packages on the release page:
 
-- `Pars-Ofis-Araclari-Setup-1.2.0.exe`: installer with a Start menu shortcut and an uninstall entry; per-user, no administrator rights needed.
-- `Pars-Ofis-Araclari-Portable-1.2.0.zip`: portable build; extract it and run `ParsOfisAraclari.exe`.
+- `Pars-Ofis-Araclari-Setup-1.3.0.exe`: installer with a Start menu shortcut and an uninstall entry; per-user, no administrator rights needed.
+- `Pars-Ofis-Araclari-Portable-1.3.0.zip`: portable build; extract it and run `ParsOfisAraclari.exe`.
 
 ### Requirements
 
