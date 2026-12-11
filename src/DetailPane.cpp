@@ -166,7 +166,7 @@ DetailPane::DetailPane(QWidget *parent)
 
     layout->addStretch(1);
 
-    auto *note = new QLabel(tr("İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlar winget ile kurulur, winget yoksa resmi indirme sayfası açılır."));
+    auto *note = new QLabel(tr("İndirmeler seçili indirme klasörüne kaydedilir; doğrudan bağlantısı olmayan programlar winget ile sessizce kurulur, winget yoksa resmi indirme sayfası açılır."));
     note->setProperty("role", u"meta"_s);
     note->setWordWrap(true);
     layout->addWidget(note);
@@ -311,7 +311,7 @@ void DetailPane::updateDownloadLabel()
     }
     if (!m_wingetId.isEmpty()) {
         m_download->setText(tr("Kur"));
-        m_download->setToolTip(tr("winget ile kur"));
+        m_download->setToolTip(tr("winget ile sessiz kur"));
         return;
     }
     m_download->setText(tr("Resmi site"));

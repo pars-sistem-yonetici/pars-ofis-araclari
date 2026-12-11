@@ -882,8 +882,10 @@ void MainWindow::startDownload(const QString &id, bool silent)
         // of sending the user to the vendor's download page.
         const QString wingetId = wingetIdFor(id);
         if (!wingetId.isEmpty()) {
-            installWithWinget({ wingetId }, silent);
-            statusBar()->showMessage(tr("%1 winget ile kuruluyor").arg(program->name), 4000);
+            // The primary action installs silently; the separate "winget ile
+            // kur" button in the details pane stays interactive.
+            installWithWinget({ wingetId }, true);
+            statusBar()->showMessage(tr("%1 sessizce kuruluyor").arg(program->name), 4000);
             return;
         }
         QDesktopServices::openUrl(QUrl(program->site));
