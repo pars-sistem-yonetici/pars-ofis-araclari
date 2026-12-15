@@ -13,28 +13,29 @@ namespace {
 Theme::Tokens lightTokens()
 {
     Theme::Tokens t;
-    t.bg = QColor(0xF2F3EF);
-    t.surface = QColor(0xFBFAF6);
-    t.surfaceAlt = QColor(0xEDEDE6);
-    t.surfaceRaised = QColor(0xFFFFFF);
-    t.border = QColor(0xDEDCD2);
-    t.borderStrong = QColor(0x8A887C);
+    t.bg = QColor(0xE9E5D9);
+    t.chrome = QColor(0xF0EBDF);
+    t.surface = QColor(0xF8F5EC);
+    t.surfaceAlt = QColor(0xE9E3D3);
+    t.surfaceRaised = QColor(0xFFFDF7);
+    t.border = QColor(0xD6CFBD);
+    t.borderStrong = QColor(0x85826F);
     t.text = QColor(0x1C232E);
-    t.textMuted = QColor(0x5F6672);
+    t.textMuted = QColor(0x5C6370);
     t.textDisabled = QColor(0x9CA1A8);
     t.accent = QColor(0x24417F);
     t.accentHover = QColor(0x1B3264);
     t.accentPressed = QColor(0x152649);
     t.onAccent = QColor(0xFFFFFF);
     t.accentText = QColor(0x24417F);
-    t.accentSoft = QColor(0xE7EAF3);
+    t.accentSoft = QColor(0xDDE4F4);
     t.danger = QColor(0xB42318);
     t.dangerText = QColor(0xB42318);
-    t.dangerSoft = QColor(0xFBEAE8);
-    t.success = QColor(0x256B43);
-    t.successSoft = QColor(0xE3F0E7);
+    t.dangerSoft = QColor(0xF8E2DE);
+    t.success = QColor(0x1F6B41);
+    t.successSoft = QColor(0xDCEBE0);
     t.warning = QColor(0x8A5B00);
-    t.warningSoft = QColor(0xFBF0D7);
+    t.warningSoft = QColor(0xF6E9C6);
     return t;
 }
 
@@ -42,6 +43,7 @@ Theme::Tokens darkTokens()
 {
     Theme::Tokens t;
     t.bg = QColor(0x111317);
+    t.chrome = QColor(0x14171B);
     t.surface = QColor(0x181B20);
     t.surfaceAlt = QColor(0x22262D);
     t.surfaceRaised = QColor(0x1E2228);
@@ -165,6 +167,7 @@ QString Theme::styleSheet() const
     const Tokens &t = m_tokens;
     const QHash<QString, QString> values {
         { u"bg"_s, t.bg.name() },
+        { u"chrome"_s, t.chrome.name() },
         { u"surface"_s, t.surface.name() },
         { u"surfaceAlt"_s, t.surfaceAlt.name() },
         { u"surfaceRaised"_s, t.surfaceRaised.name() },

@@ -15,6 +15,7 @@ TitleBar::TitleBar(QWidget *parent)
     : QWidget(parent)
 {
     setObjectName(u"titleBar"_s);
+    setAttribute(Qt::WA_StyledBackground, true);   // let theme.qss paint the chrome background
     setFixedHeight(38);   // deliberate chrome height: fits the controls below
 
     auto *layout = new QHBoxLayout(this);

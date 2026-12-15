@@ -17,7 +17,7 @@ QFrame[role="card"] { background: @surface; border: 1px solid @border; border-ra
 QFrame[role="row"] { background: @bg; border: 1px solid @border; border-radius: @radius; }
 
 /* ---------- Custom title bar (frameless window) ---------- */
-QWidget#titleBar { background: @surface; border-bottom: 1px solid @border; }
+QWidget#titleBar { background: @chrome; border-bottom: 1px solid @border; }
 QLabel#titleBarTitle { font-size: 12px; font-weight: 600; }
 QToolButton#windowButton, QToolButton#windowCloseButton {
     border: none; border-radius: 0; padding: 0; background: transparent; color: @textMuted;
@@ -36,8 +36,8 @@ QLabel[role="meta"] { color: @textMuted; font-size: 11px; }
 QLabel[role="error"] { color: @dangerText; }
 
 /* ---------- Sidebar ---------- */
-QFrame#sidebar { background: @surface; border-right: 1px solid @border; }
-QLabel#brand { font-size: 17px; font-weight: 600; }
+QFrame#sidebar { background: @chrome; border-right: 1px solid @border; }
+QLabel#brand { font-size: 17px; font-weight: 600; color: @accentText; }
 QLabel#brandSub { color: @textMuted; font-size: 11px; }
 QLabel#downloadPath { color: @textMuted; }
 QPushButton[variant="nav"] {
@@ -46,7 +46,7 @@ QPushButton[variant="nav"] {
     text-align: left; color: @textMuted; font-weight: 400;
 }
 QPushButton[variant="nav"]:hover { background: @surfaceAlt; color: @text; }
-QPushButton[variant="nav"]:checked { background: @accentSoft; color: @text; font-weight: 500; }
+QPushButton[variant="nav"]:checked { background: @accentSoft; color: @accentText; font-weight: 600; }
 QPushButton[variant="nav"]:focus { border-color: @accentText; }
 QPushButton[variant="nav"]:disabled { background: transparent; color: @textDisabled; }
 
@@ -163,7 +163,7 @@ QListView#programList {
     padding: @spaceXs; outline: 0;
 }
 QListView#programList::item { border-radius: @radius; }
-QListView#programList::item:hover { background: @surfaceAlt; }
+/* The hover fill is animated by ProgramDelegate, not painted by the stylesheet. */
 QListView#programList::item:selected { background: @accentSoft; }
 QListView#programList:focus { border-color: @accentText; }
 

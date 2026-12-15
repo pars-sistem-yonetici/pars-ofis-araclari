@@ -33,6 +33,7 @@ public:
 
     struct Tokens {
         QColor bg;             // window background
+        QColor chrome;         // sidebar and title bar
         QColor surface;        // inputs, cards, lists
         QColor surfaceAlt;     // hover fill
         QColor surfaceRaised;  // menus, popups, tooltips

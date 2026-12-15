@@ -4,12 +4,14 @@
 #include "Theme.h"
 
 #include <QApplication>
+#include <QEasingCurve>
 #include <QFontMetrics>
 #include <QHash>
 #include <QIcon>
 #include <QPainter>
 #include <QPixmap>
 #include <QStyle>
+#include <QWidget>
 
 void ProgramDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
@@ -22,6 +24,18 @@ void ProgramDelegate::paint(QPainter *painter, const QStyleOptionViewItem &optio
 
     const Theme::Tokens &t = Theme::instance()->tokens();
     const bool enabled = opt.state & QStyle::State_Enabled;
+
+    // Hover fill: animated instead of the stylesheet's instant switch.
+    trackHover(index, opt.state & QStyle::State_MouseOver, opt.widget);
+    if (!(opt.state & QStyle::State_Selected) && m_hoverIndex == index && m_hover > 0.001) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(Theme::mix(t.surface, t.surfaceAlt, m_hover));
+        painter->drawRoundedRect(QRectF(opt.rect).adjusted(1, 1, -1, -1), Metrics::Radius, Metrics::Radius);
+        painter->restore();
+    }
+
     const QRect content = opt.rect.adjusted(Metrics::SpaceMd, Metrics::SpaceSm, -Metrics::SpaceMd, -Metrics::SpaceSm);
 
     painter->save();
@@ -165,4 +179,44 @@ QSize ProgramDelegate::sizeHint(const QStyleOptionViewItem &option, const QModel
     // Derived from the font, so it grows with the user's text size.
     const QFontMetrics metrics(option.font);
     return { 320, 2 * metrics.height() + 2 + 2 * Metrics::SpaceSm + Metrics::SpaceXs };
+}
+
+void ProgramDelegate::trackHover(const QModelIndex &index, bool hovered, const QWidget *view) const
+{
+    // Only update() is called on the view, so dropping its constness is safe.
+    m_hoverView = const_cast<QWidget *>(view);
+    if (hovered) {
+        if (m_hoverIndex != index) {
+            m_hoverIndex = QPersistentModelIndex(index);
+            m_hover = 0.0;
+        }
+        startHoverAnimation(1.0);
+    } else if (m_hoverIndex == index) {
+        startHoverAnimation(0.0);
+    }
+}
+
+void ProgramDelegate::startHoverAnimation(qreal target) const
+{
+    if (!m_hoverAnimation) {
+        m_hoverAnimation = new QVariantAnimation(const_cast<ProgramDelegate *>(this));
+        m_hoverAnimation->setDuration(140);
+        m_hoverAnimation->setEasingCurve(QEasingCurve::OutCubic);
+        QObject::connect(m_hoverAnimation, &QVariantAnimation::valueChanged,
+                         const_cast<ProgramDelegate *>(this), [this](const QVariant &value) {
+                             m_hover = value.toReal();
+                             if (m_hoverView)
+                                 m_hoverView->update();
+                         });
+    }
+    if (m_hoverAnimation->state() == QAbstractAnimation::Running
+        && qFuzzyCompare(m_hoverAnimation->endValue().toReal() + 1.0, target + 1.0))
+        return;
+    if (m_hoverAnimation->state() != QAbstractAnimation::Running
+        && qFuzzyCompare(m_hover + 1.0, target + 1.0))
+        return;   // already there; a zero-length run would only repaint
+    m_hoverAnimation->stop();
+    m_hoverAnimation->setStartValue(m_hover);
+    m_hoverAnimation->setEndValue(target);
+    m_hoverAnimation->start();
 }

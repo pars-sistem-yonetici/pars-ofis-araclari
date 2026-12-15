@@ -50,6 +50,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QProcess>
 #include <QPushButton>
 #include <QPropertyAnimation>
@@ -269,6 +270,11 @@ MainWindow::MainWindow(QWidget *parent)
     updateContentState();   // fills the count and selects the first program
     restoreDownloadSession();
     statusBar()->showMessage(tr("Hazır"));
+
+    // A theme switch restyles every widget at once; a short fade hides the
+    // hard repaint. The entry fade gives the window the same soft start.
+    connect(Theme::instance(), &Theme::changed, this, [this] { fadeIn(centralWidget()); });
+    QTimer::singleShot(0, this, [this] { fadeIn(centralWidget()); });
 
     // A language change exits the event loop with UiReloadExitCode; keep the
     // download session and window geometry across that rebuild.
@@ -597,6 +603,7 @@ QWidget *MainWindow::buildCatalogPage()
                 const QString custom = m_customUrls.value(program.id);
                 m_detail->setDownloadUrl(custom.isEmpty() ? downloadUrlFor(program.id) : custom);
                 m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
+                fadeIn(m_detail);   // the pane's content changes as a whole, so cross-fade it
             });
     connect(m_list, &QListView::activated, this, [this](const QModelIndex &index) {
         if (index.isValid())
@@ -832,6 +839,16 @@ void MainWindow::setTrayExpanded(bool expanded)
 void MainWindow::setAnimationsEnabled(bool enabled)
 {
     m_animate = enabled;
+    if (enabled || !centralWidget())
+        return;
+    // Stop fades that started before animations were switched off (the
+    // constructor fades the detail pane in): a half-run opacity effect would
+    // leave the widget washed out forever without an event loop to finish it.
+    const QList<QGraphicsOpacityEffect *> effects = centralWidget()->findChildren<QGraphicsOpacityEffect *>();
+    for (QGraphicsOpacityEffect *effect : effects) {
+        if (auto *widget = qobject_cast<QWidget *>(effect->parent()))
+            widget->setGraphicsEffect(nullptr);   // deletes the effect, the animation loses its target
+    }
 }
 
 bool MainWindow::motionAllowed() const
@@ -858,12 +875,15 @@ void MainWindow::fadeIn(QWidget *widget)
     animation->setStartValue(0.0);
     animation->setEndValue(1.0);
     animation->setEasingCurve(QEasingCurve::OutCubic);
-    connect(animation, &QPropertyAnimation::finished, widget, [widget] {
+    // Drop the effect only if it is still the one we installed: a newer fade
+    // on the same widget replaces (and deletes) it before this one finishes.
+    const QPointer<QGraphicsOpacityEffect> guard(effect);
+    connect(animation, &QPropertyAnimation::finished, widget, [widget, guard] {
         // Delete the effect on the next event-loop turn, never from inside the
         // animation's own signal: the animation still touches its target
         // while it finishes.
-        QTimer::singleShot(0, widget, [widget] {
-            if (qobject_cast<QGraphicsOpacityEffect *>(widget->graphicsEffect()))
+        QTimer::singleShot(0, widget, [widget, guard] {
+            if (guard && widget->graphicsEffect() == guard.data())
                 widget->setGraphicsEffect(nullptr);
         });
     });
