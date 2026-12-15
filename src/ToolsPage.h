@@ -17,6 +17,7 @@ class ToolsPage : public QWidget
     Q_OBJECT
 public:
     explicit ToolsPage(QWidget *parent = nullptr);
+    ~ToolsPage() override;
 
 signals:
     void statusMessage(const QString &message);

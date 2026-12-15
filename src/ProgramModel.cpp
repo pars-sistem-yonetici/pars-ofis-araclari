@@ -513,21 +513,28 @@ QVariant ProgramModel::data(const QModelIndex &index, int role) const
     case InstalledRole: {
         if (!m_installed.contains(program.id))
             return QString();
-        const QString installed = m_installed.value(program.id);
-        if (installed.isEmpty())
-            return tr("Yüklü");
-        const QVersionNumber installedVersion = QVersionNumber::fromString(installed);
-        const QVersionNumber catalogVersion = QVersionNumber::fromString(program.version);
-        // Year-like catalog versions ("2019") are product names, not versions,
-        // so they are never compared with the installed build number.
-        if (!installedVersion.isNull() && !catalogVersion.isNull()
-            && catalogVersion.segmentCount() >= 2 && installedVersion < catalogVersion)
-            return tr("Güncelleme var");
-        return tr("Yüklü");
+        return hasUpdate(program) ? tr("Güncelleme var") : tr("Yüklü");
     }
+    case UpdateAvailableRole:
+        return hasUpdate(program);
     default:
         return {};
     }
+}
+
+bool ProgramModel::hasUpdate(const Program &program) const
+{
+    if (!m_installed.contains(program.id))
+        return false;
+    const QString installed = m_installed.value(program.id);
+    if (installed.isEmpty())
+        return false;
+    const QVersionNumber installedVersion = QVersionNumber::fromString(installed);
+    const QVersionNumber catalogVersion = QVersionNumber::fromString(program.version);
+    // Year-like catalog versions ("2019") are product names, not versions,
+    // so they are never compared with the installed build number.
+    return !installedVersion.isNull() && !catalogVersion.isNull()
+        && catalogVersion.segmentCount() >= 2 && installedVersion < catalogVersion;
 }
 
 const Program &ProgramModel::programAt(int row) const
@@ -565,7 +572,8 @@ void ProgramModel::refreshInstalled()
 {
     m_installed = installedProgramVersions();
     if (!m_programs.isEmpty())
-        emit dataChanged(index(0, 0), index(int(m_programs.size()) - 1, 0), { InstalledRole });
+        emit dataChanged(index(0, 0), index(int(m_programs.size()) - 1, 0),
+                         { InstalledRole, UpdateAvailableRole });
 }
 
 void ProgramModel::markInstalled(const QString &id)
@@ -575,7 +583,7 @@ void ProgramModel::markInstalled(const QString &id)
     m_installed.insert(id, QString());
     for (int row = 0; row < m_programs.size(); ++row) {
         if (m_programs.at(row).id == id) {
-            emit dataChanged(index(row, 0), index(row, 0), { InstalledRole });
+            emit dataChanged(index(row, 0), index(row, 0), { InstalledRole, UpdateAvailableRole });
             break;
         }
     }

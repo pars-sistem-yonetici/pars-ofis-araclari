@@ -17,6 +17,7 @@ public:
 
     void setProgress(int percent, bool animate = false);
     void setStatusText(const QString &text);
+    void setQueued();
     void setPaused(bool paused);
     void setDone();
     void setFailed(const QString &message);

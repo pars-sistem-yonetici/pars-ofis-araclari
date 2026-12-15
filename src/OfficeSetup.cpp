@@ -54,6 +54,16 @@ OfficeSetup::OfficeSetup(QObject *parent)
             });
 }
 
+OfficeSetup::~OfficeSetup()
+{
+    // A running ODT process emits from QProcess's destructor; disconnect first
+    // so the handlers cannot touch half-destroyed widgets during teardown.
+    for (QProcess *process : findChildren<QProcess *>()) {
+        process->disconnect(this);
+        process->kill();
+    }
+}
+
 QString OfficeSetup::oscdimgPath() const
 {
     return findOscdimg();

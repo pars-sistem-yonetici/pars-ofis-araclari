@@ -57,3 +57,46 @@ Güncelleme %1 (taşınabilir)	Update %1 (portable)
 Yeni sürüm %1 yayımlandı. Taşınabilir paket indirilsin mi?\n\n%2	Version %1 is available. Download the portable package?\n\n%2
 Yeni sürüm %1 yayımlandı. Bu sürümde kurulum paketi yok; sürüm sayfası açılsın mı?	Version %1 is available. This release has no setup package; open the release page?
 Taşınabilir güncelleme indirildi:\n%1\n\nZip dosyasını açıp uygulama klasörünün üzerine kopyalayın. Klasör açılsın mı?	Portable update downloaded:\n%1\n\nExtract the zip over the application folder. Open the folder?
+Güncelle	Update
+Yeni sürümü indirir ve kurar	Downloads and installs the new version
+Tümünü güncelle	Update all
+Tümünü güncelle (%1)	Update all (%1)
+Kurulu sürümü eskimiş tüm programları winget ile sırayla güncelle	Update every outdated program one by one with winget
+Toplu güncelleme	Bulk update
+Güncellenecek program yok.	No programs to update.
+Güncellenecek programların winget paketi yok: %1	The programs to update have no winget package: %1
+%1 program winget ile sırayla güncellenecek. Devam edilsin mi?	Update %1 programs one by one with winget. Continue?
+winget paketi olmayanlar atlanacak: %1	Skipped (no winget package): %1
+winget ile güncelleme	Updating with winget
+winget upgrade --id %1	winget upgrade --id %1
+Tüm güncellemeler tamamlandı.	All updates finished.
+İndirilenler	Downloads
+İndirme geçmişi	Download history
+Son indirilen dosyalar. Bir girişi tekrar indirebilir veya klasörünü açabilirsin.	Recently downloaded files. Redownload an entry or open its folder.
+Henüz indirme kaydı yok.	No downloads yet.
+Tekrar indir	Download again
+Bu giriş için bağlantı kaydedilmemiş.	No link was saved for this entry.
+Klasör açılamadı: %1	Could not open the folder: %1
+Yalnızca açılışta	On launch only
+Her 6 saatte bir	Every 6 hours
+Her 12 saatte bir	Every 12 hours
+Her 24 saatte bir	Every 24 hours
+Hiçbir zaman	Never
+Otomatik denetim	Automatic check
+Otomatik güncelleme denetimi	Automatic update check
+İndirme ayarları	Download settings
+Eşzamanlı indirme sayısı, hız sınırı ve proxy.	Concurrent downloads, speed limit and proxy.
+Eşzamanlı indirme:	Concurrent downloads:
+Hız sınırı:	Speed limit:
+Proxy:	Proxy:
+Sınırsız	Unlimited
+Eşzamanlı indirme sayısı	Concurrent downloads
+İndirme hız sınırı	Download speed limit
+Proxy adresi	Proxy address
+Boş bırakılırsa sistem proxy'si kullanılır.	Leave empty to use the system proxy.
+Proxy boşsa sistem ayarları kullanılır; hız sınırı tüm indirmeleri birlikte kapsar.	An empty proxy follows the system settings; the speed limit covers all downloads together.
+Sırada	Queued
+Sıcak kâğıt	Warm paper
+Gece mavisi	Midnight blue
+Adaçayı	Sage
+Renk paleti	Colour palette

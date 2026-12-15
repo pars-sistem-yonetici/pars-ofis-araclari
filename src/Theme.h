@@ -30,6 +30,10 @@ class Theme : public QObject
 public:
     enum class Mode { System, Light, Dark };
     Q_ENUM(Mode)
+    // A palette tints the surface and accent colours; the text and status
+    // colours are shared because they already meet contrast on every surface.
+    enum class Palette { Paper, Midnight, Sage };
+    Q_ENUM(Palette)
 
     struct Tokens {
         QColor bg;             // window background
@@ -60,7 +64,9 @@ public:
     static Theme *instance();
 
     void apply(Mode mode);
+    void apply(Mode mode, Palette palette);
     Mode mode() const { return m_mode; }
+    Palette colorPalette() const { return m_palette; }
     bool isDark() const { return m_dark; }
     const Tokens &tokens() const { return m_tokens; }
 
@@ -77,6 +83,7 @@ private:
     QString styleSheet() const;
 
     Mode m_mode = Mode::System;
+    Palette m_palette = Palette::Paper;
     bool m_dark = false;
     bool m_applying = false;
     Tokens m_tokens;

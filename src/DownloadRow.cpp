@@ -130,6 +130,18 @@ void DownloadRow::setProgress(int percent, bool animate)
     m_percent->setText(QString::number(percent) + u"%"_s);
 }
 
+void DownloadRow::setQueued()
+{
+    if (m_done)
+        return;
+    m_pause->setIcon(themedIcon(u"pause"_s));
+    m_pause->setToolTip(tr("Duraklat"));
+    m_pause->setAccessibleName(tr("İndirmeyi duraklat"));
+    m_status->setText(tr("Sırada"));
+    m_bar->setProperty("state", QString());
+    repolish(m_bar);
+}
+
 void DownloadRow::setPaused(bool paused)
 {
     if (m_done)

@@ -5,10 +5,12 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QNetworkAccessManager>
+#include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 
 using namespace Qt::StringLiterals;
 
@@ -16,6 +18,23 @@ DownloadManager::DownloadManager(QObject *parent)
     : QObject(parent)
     , m_network(new QNetworkAccessManager(this))
 {
+    // One timer drives every throttled reply: it keeps reading in small
+    // slices while the token bucket refills.
+    m_throttleTimer = new QTimer(this);
+    m_throttleTimer->setInterval(50);
+    connect(m_throttleTimer, &QTimer::timeout, this, [this] {
+        bool waiting = false;
+        for (auto it = m_jobs.begin(); it != m_jobs.end(); ++it) {
+            if (it->reply && it->state == State::Running && it->reply->bytesAvailable() > 0) {
+                readFromReply(it.key());
+                if (it->reply && it->reply->bytesAvailable() > 0)
+                    waiting = true;
+            }
+        }
+        if (!waiting)
+            m_throttleTimer->stop();
+    });
+    applyNetworkSettings();
 }
 
 DownloadManager::~DownloadManager()
@@ -90,8 +109,33 @@ void DownloadManager::start(const QString &key, const QString &displayName, cons
     }
 
     m_jobs.insert(key, job);
-    emit stateChanged(key, State::Running, tr("İndiriliyor"));
-    startRequest(key);
+    m_queue.append(key);
+    emit stateChanged(key, State::Queued, tr("Sırada"));
+    pump();
+}
+
+int DownloadManager::maxConcurrent() const
+{
+    return qBound(1, QSettings().value(u"downloads/maxConcurrent"_s, 3).toInt(), 6);
+}
+
+void DownloadManager::pump()
+{
+    int running = 0;
+    for (const Job &job : m_jobs) {
+        if (job.state == State::Running)
+            ++running;
+    }
+    const int limit = maxConcurrent();
+    while (running < limit && !m_queue.isEmpty()) {
+        const QString key = m_queue.takeFirst();
+        auto it = m_jobs.find(key);
+        if (it == m_jobs.end() || it->state != State::Queued)
+            continue;
+        emit stateChanged(key, State::Running, tr("İndiriliyor"));
+        startRequest(key);
+        ++running;
+    }
 }
 
 void DownloadManager::startRequest(const QString &key)
@@ -120,6 +164,8 @@ void DownloadManager::startRequest(const QString &key)
 
     job.state = State::Running;
     job.reply = m_network->get(request);
+    if (m_rateLimit > 0)
+        job.reply->setReadBufferSize(64 * 1024);   // backpressure instead of buffering it all
 
     connect(job.reply, &QNetworkReply::metaDataChanged, this, [this, key] {
         auto jobIt = m_jobs.find(key);
@@ -145,19 +191,7 @@ void DownloadManager::startRequest(const QString &key)
         }
     });
 
-    connect(job.reply, &QNetworkReply::readyRead, this, [this, key] {
-        auto jobIt = m_jobs.find(key);
-        if (jobIt == m_jobs.end() || !jobIt->reply || !jobIt->file)
-            return;
-        Job &current = jobIt.value();
-        const QByteArray data = current.reply->readAll();
-        if (current.file->write(data) != data.size()) {
-            current.reply->abort();
-            return;
-        }
-        current.received += data.size();
-        emit progress(key, current.received, current.total);
-    });
+    connect(job.reply, &QNetworkReply::readyRead, this, [this, key] { readFromReply(key); });
 
     connect(job.reply, &QNetworkReply::finished, this, [this, key] {
         auto jobIt = m_jobs.find(key);
@@ -165,10 +199,19 @@ void DownloadManager::startRequest(const QString &key)
             return;
         Job &current = jobIt.value();
         QNetworkReply *reply = current.reply;
-        current.reply = nullptr;
         if (!reply)
             return;
 
+        if (current.state == State::Running && reply->error() == QNetworkReply::NoError
+            && m_rateLimit > 0 && reply->bytesAvailable() > 0) {
+            // The transfer ended but buffered bytes are still unread: drain
+            // them through the token bucket so the limit holds end to end.
+            current.draining = true;
+            readFromReply(key);
+            return;   // finishJob() deletes the reply when the drain is done
+        }
+
+        current.reply = nullptr;
         if (current.state == State::Running && reply->error() != QNetworkReply::NoError) {
             closeFile(current);
             current.state = State::Failed;
@@ -192,13 +235,120 @@ void DownloadManager::startRequest(const QString &key)
             closeFile(current);
         }
         reply->deleteLater();
+        pump();   // a slot just freed up
     });
+}
+
+void DownloadManager::finishJob(const QString &key)
+{
+    auto it = m_jobs.find(key);
+    if (it == m_jobs.end() || !it->reply)
+        return;
+    Job &current = it.value();
+    QNetworkReply *reply = current.reply;
+    current.reply = nullptr;
+    current.draining = false;
+    if (current.file)
+        current.file->flush();
+    closeFile(current);
+    current.state = State::Done;
+    if (current.total > 0)
+        emit progress(key, current.total, current.total);
+    emit stateChanged(key, State::Done, tr("Tamamlandı"));
+    emit finished(key, current.path);
+    reply->deleteLater();
+    pump();
+}
+
+void DownloadManager::readFromReply(const QString &key)
+{
+    auto jobIt = m_jobs.find(key);
+    if (jobIt == m_jobs.end() || !jobIt->reply || !jobIt->file)
+        return;
+    Job &current = jobIt.value();
+    const qint64 budget = takeBudget();
+    if (budget == 0) {
+        if (!m_throttleTimer->isActive())
+            m_throttleTimer->start();
+        return;
+    }
+    const QByteArray data = budget < 0 ? current.reply->readAll() : current.reply->read(budget);
+    if (data.isEmpty())
+        return;
+    if (current.file->write(data) != data.size()) {
+        current.reply->abort();
+        return;
+    }
+    current.received += data.size();
+    emit progress(key, current.received, current.total);
+    if (current.draining && current.reply->bytesAvailable() == 0) {
+        finishJob(key);   // the last throttled bytes are on disk
+        return;
+    }
+    if (budget >= 0 && current.reply->bytesAvailable() > 0 && !m_throttleTimer->isActive())
+        m_throttleTimer->start();
+}
+
+qint64 DownloadManager::takeBudget()
+{
+    if (m_rateLimit <= 0)
+        return -1;
+    if (!m_tokenClock.isValid()) {
+        m_tokenClock.start();
+        m_tokens = 0.0;
+    }
+    const qint64 elapsedMs = m_tokenClock.restart();
+    // Refill from elapsed time; the bucket holds at most one second of data.
+    m_tokens = qMin<double>(m_rateLimit, m_tokens + double(m_rateLimit) * double(elapsedMs) / 1000.0);
+    const qint64 take = qint64(qMin<double>(m_tokens, 256.0 * 1024.0));
+    m_tokens -= double(take);
+    return take;
+}
+
+void DownloadManager::applyNetworkSettings()
+{
+    QSettings settings;
+    m_rateLimit = qint64(qMax(0, settings.value(u"downloads/rateLimitKBps"_s, 0).toInt())) * 1024;
+    m_tokens = 0.0;
+    m_tokenClock.invalidate();
+    if (m_rateLimit <= 0 && m_throttleTimer)
+        m_throttleTimer->stop();
+
+    // An empty proxy field means "follow the system"; otherwise
+    // http://host:port or socks5://host:port, optionally user:password@.
+    const QString proxy = settings.value(u"network/proxy"_s).toString().trimmed();
+    if (proxy.isEmpty()) {
+        QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::DefaultProxy));
+    } else {
+        const QUrl url = proxy.contains(u"://"_s) ? QUrl(proxy) : QUrl(u"http://"_s + proxy);
+        QNetworkProxy application;
+        application.setType(url.scheme().compare(u"socks5"_s, Qt::CaseInsensitive) == 0
+                                ? QNetworkProxy::Socks5Proxy
+                                : QNetworkProxy::HttpProxy);
+        application.setHostName(url.host());
+        application.setPort(quint16(url.port(8080)));
+        if (!url.userName().isEmpty()) {
+            application.setUser(url.userName());
+            application.setPassword(url.password());
+        }
+        QNetworkProxy::setApplicationProxy(application);
+    }
+    pump();
 }
 
 void DownloadManager::pause(const QString &key)
 {
     auto it = m_jobs.find(key);
-    if (it == m_jobs.end() || it->state != State::Running || !it->reply)
+    if (it == m_jobs.end())
+        return;
+    if (it->state == State::Queued) {
+        m_queue.removeAll(key);
+        it->state = State::Paused;
+        emit stateChanged(key, State::Paused, tr("Duraklatıldı"));
+        pump();
+        return;
+    }
+    if (it->state != State::Running || !it->reply)
         return;
     it->state = State::Paused;
     emit stateChanged(key, State::Paused, tr("Duraklatıldı"));
@@ -210,8 +360,10 @@ void DownloadManager::resume(const QString &key)
     auto it = m_jobs.find(key);
     if (it == m_jobs.end() || it->state != State::Paused)
         return;
-    emit stateChanged(key, State::Running, tr("İndiriliyor"));
-    startRequest(key);
+    it->state = State::Queued;
+    emit stateChanged(key, State::Queued, tr("Sırada"));
+    m_queue.append(key);
+    pump();
 }
 
 void DownloadManager::cancel(const QString &key)
@@ -219,6 +371,7 @@ void DownloadManager::cancel(const QString &key)
     auto it = m_jobs.find(key);
     if (it == m_jobs.end())
         return;
+    m_queue.removeAll(key);
     const Job job = it.value();
     m_jobs.erase(it);
     if (job.reply) {
@@ -231,13 +384,15 @@ void DownloadManager::cancel(const QString &key)
         delete job.file;
     }
     emit stateChanged(key, State::Cancelled, tr("İptal edildi"));
+    pump();
 }
 
 void DownloadManager::pauseAll()
 {
     const QStringList keys = m_jobs.keys();
     for (const QString &key : keys) {
-        if (m_jobs.value(key).state == State::Running)
+        const State state = m_jobs.value(key).state;
+        if (state == State::Running || state == State::Queued)
             pause(key);
     }
 }
@@ -289,7 +444,7 @@ bool DownloadManager::anyRunning() const
 bool DownloadManager::anyActive() const
 {
     for (const Job &job : m_jobs) {
-        if (job.state == State::Running || job.state == State::Paused)
+        if (job.state == State::Running || job.state == State::Paused || job.state == State::Queued)
             return true;
     }
     return false;
@@ -308,7 +463,7 @@ QList<DownloadManager::Record> DownloadManager::activeJobs() const
 {
     QList<Record> records;
     for (auto it = m_jobs.cbegin(); it != m_jobs.cend(); ++it) {
-        if (it->state != State::Running && it->state != State::Paused)
+        if (it->state == State::Done || it->state == State::Failed || it->state == State::Cancelled)
             continue;
         records.append({ it.key(), it->name, it->path, it->url, it->received });
     }

@@ -17,7 +17,10 @@ signals:
     void remoteCatalogUpdated();
     void downloadFolderChanged(const QString &path);
     void checkUpdatesRequested();
+    void updateIntervalChanged(int hours);
+    void downloadSettingsChanged();
 
 private:
     QComboBox *m_theme = nullptr;
+    QComboBox *m_palette = nullptr;
 };

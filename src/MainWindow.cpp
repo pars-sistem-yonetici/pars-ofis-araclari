@@ -2,6 +2,7 @@
 
 #include "DeployPage.h"
 #include "DetailPane.h"
+#include "DownloadsPage.h"
 #include "FileVerify.h"
 #include "InstallerArgs.h"
 #include "DownloadManager.h"
@@ -146,6 +147,9 @@ MainWindow::MainWindow(QWidget *parent)
             [this](const QString &key, DownloadManager::State state, const QString &message) {
                 if (DownloadRow *row = m_downloadRows.value(key)) {
                     switch (state) {
+                    case DownloadManager::State::Queued:
+                        row->setQueued();
+                        break;
                     case DownloadManager::State::Running:
                         row->setPaused(false);
                         break;
@@ -187,11 +191,21 @@ MainWindow::MainWindow(QWidget *parent)
                 entry.insert(u"name"_s, QFileInfo(path).fileName());
                 entry.insert(u"path"_s, path);
                 entry.insert(u"date"_s, QDateTime::currentDateTime().toString(Qt::ISODate));
+                // What the history page needs to download the file again later:
+                // the direct link we used, or the catalog id to resolve it.
+                const QString customUrl = m_customUrls.value(key);
+                const QString sourceUrl = customUrl.isEmpty() ? downloadUrlFor(key) : customUrl;
+                if (!sourceUrl.isEmpty())
+                    entry.insert(u"url"_s, sourceUrl);
+                if (m_model->programById(key))
+                    entry.insert(u"id"_s, key);
                 history.prepend(entry);
                 while (history.size() > 25)
                     history.removeLast();
                 settings.setValue(u"downloads/history"_s,
                                   QString::fromUtf8(QJsonDocument(history).toJson(QJsonDocument::Compact)));
+                if (m_downloadsPage && m_downloadsPage->isVisible())
+                    m_downloadsPage->reload();
                 if (m_trayIcon) {
                     m_trayIcon->showMessage(tr("İndirme tamamlandı"),
                                             QFileInfo(path).fileName(),
@@ -310,6 +324,18 @@ MainWindow::MainWindow(QWidget *parent)
         resize(1280, 800);
 }
 
+MainWindow::~MainWindow()
+{
+    // Child processes emit signals from their destructor; disconnect them all
+    // before the widgets around them are destroyed, or the handlers run on
+    // half-destroyed pages (a crash at exit, intermittently).
+    const QList<QProcess *> processes = findChildren<QProcess *>();
+    for (QProcess *process : processes) {
+        process->disconnect();
+        process->kill();
+    }
+}
+
 void MainWindow::buildUi()
 {
     auto *central = new QWidget;
@@ -403,6 +429,15 @@ QWidget *MainWindow::buildSidebar()
         });
     }
 
+    addSection(tr("İndirilenler"));
+    QPushButton *history = addNavButton(tr("İndirme geçmişi"), u"download"_s);
+    m_toolButtons.insert(6, history);
+    connect(history, &QPushButton::clicked, this, [this] {
+        m_downloadsPage->reload();
+        m_pages->setCurrentIndex(6);
+        fadeIn(m_downloadsPage);
+    });
+
     addSection(tr("Ayarlar"));
     QPushButton *settings = addNavButton(tr("Ayarlar"), u"settings"_s);
     m_toolButtons.insert(5, settings);
@@ -450,6 +485,7 @@ QWidget *MainWindow::buildContent()
     m_isoPage = new IsoPage;
     m_licensePage = new LicensePage;
     m_toolsPage = new ToolsPage;
+    m_downloadsPage = new DownloadsPage;
     m_settingsPage = new SettingsPage;
 
     m_pages = new QStackedWidget;
@@ -459,6 +495,7 @@ QWidget *MainWindow::buildContent()
     m_pages->addWidget(m_toolsPage);     // 3
     m_pages->addWidget(m_isoPage);       // 4
     m_pages->addWidget(m_settingsPage);  // 5
+    m_pages->addWidget(m_downloadsPage); // 6
 
     connect(m_deployPage, &DeployPage::downloadRequested, this,
             [this](const QString &name, int sizeMB) {
@@ -483,12 +520,24 @@ QWidget *MainWindow::buildContent()
             m_downloadPath->setText(QDir::toNativeSeparators(path));
     });
     connect(m_settingsPage, &SettingsPage::checkUpdatesRequested, this, [this] { checkForUpdates(true); });
+    connect(m_settingsPage, &SettingsPage::updateIntervalChanged, this, [this] { scheduleUpdateChecks(false); });
+    connect(m_settingsPage, &SettingsPage::downloadSettingsChanged, this, [this] { m_manager->applyNetworkSettings(); });
     connect(m_licensePage, &LicensePage::statusMessage, this, [this](const QString &message) {
         statusBar()->showMessage(message, 4000);
     });
     connect(m_toolsPage, &ToolsPage::statusMessage, this, [this](const QString &message) {
         statusBar()->showMessage(message, 4000);
     });
+    connect(m_downloadsPage, &DownloadsPage::statusMessage, this, [this](const QString &message) {
+        statusBar()->showMessage(message, 4000);
+    });
+    connect(m_downloadsPage, &DownloadsPage::redownloadRequested, this,
+            [this](const QString &id, const QString &url, const QString &name) {
+                if (!url.isEmpty())
+                    enqueueDownload(u"history:"_s + url, name, QUrl(url), 0);
+                else if (!id.isEmpty())
+                    startDownload(id);
+            });
 
     root->addWidget(m_pages, 1);
     root->addWidget(buildTray());
@@ -595,6 +644,42 @@ QWidget *MainWindow::buildCatalogPage()
     });
     header->addWidget(bulkInstall);
 
+    m_updateAll = new QPushButton(tr("Tümünü güncelle"));
+    m_updateAll->setIcon(themedIcon(u"download"_s));
+    m_updateAll->setToolTip(tr("Kurulu sürümü eskimiş tüm programları winget ile sırayla güncelle"));
+    m_updateAll->setEnabled(false);
+    connect(m_updateAll, &QPushButton::clicked, this, [this] {
+        QStringList ids;
+        QStringList skipped;
+        for (int row = 0; row < m_model->rowCount(); ++row) {
+            const QModelIndex index = m_model->index(row, 0);
+            if (!index.data(ProgramModel::UpdateAvailableRole).toBool())
+                continue;
+            const QString winget = wingetIdFor(index.data(ProgramModel::IdRole).toString());
+            if (winget.isEmpty())
+                skipped.append(index.data(Qt::DisplayRole).toString());
+            else if (!ids.contains(winget))
+                ids.append(winget);
+        }
+        if (ids.isEmpty()) {
+            QMessageBox::information(this, tr("Toplu güncelleme"),
+                                     skipped.isEmpty()
+                                         ? tr("Güncellenecek program yok.")
+                                         : tr("Güncellenecek programların winget paketi yok: %1").arg(skipped.join(u", "_s)));
+            return;
+        }
+        QString question = tr("%1 program winget ile sırayla güncellenecek. Devam edilsin mi?").arg(ids.size());
+        if (!skipped.isEmpty())
+            question += u"\n\n"_s + tr("winget paketi olmayanlar atlanacak: %1").arg(skipped.join(u", "_s));
+        if (QMessageBox::question(this, tr("Toplu güncelleme"), question) != QMessageBox::Yes)
+            return;
+        installWithWinget(ids, true, true);
+    });
+    header->addWidget(m_updateAll);
+    connect(m_model, &QAbstractItemModel::dataChanged, this, [this] { updateBulkUpdateState(); });
+    connect(m_model, &QAbstractItemModel::rowsInserted, this, [this] { updateBulkUpdateState(); });
+    connect(m_model, &QAbstractItemModel::modelReset, this, [this] { updateBulkUpdateState(); });
+
     auto *addProgram = new QPushButton(tr("Program ekle"));
     addProgram->setIcon(themedIcon(u"plus"_s));
     connect(addProgram, &QPushButton::clicked, this, &MainWindow::addCustomProgram);
@@ -623,6 +708,7 @@ QWidget *MainWindow::buildCatalogPage()
                 const QString custom = m_customUrls.value(program.id);
                 m_detail->setDownloadUrl(custom.isEmpty() ? downloadUrlFor(program.id) : custom);
                 m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
+                m_detail->setUpdateAvailable(current.data(ProgramModel::UpdateAvailableRole).toBool());
                 fadeIn(m_detail);   // the pane's content changes as a whole, so cross-fade it
             });
     connect(m_list, &QListView::activated, this, [this](const QModelIndex &index) {
@@ -807,6 +893,8 @@ void MainWindow::updateContentState()
     const int rows = m_proxy->rowCount();
     m_stack->setCurrentWidget(rows > 0 ? static_cast<QWidget *>(m_list) : m_emptyPanel);
 
+    updateBulkUpdateState();
+
     const bool filtering = !m_search->text().trimmed().isEmpty() || m_selectedCategory >= 0;
     if (filtering)
         m_count->setText(rows == 1 ? tr("1 sonuç") : tr("%1 sonuç").arg(rows));
@@ -817,6 +905,21 @@ void MainWindow::updateContentState()
         m_detail->clear();
     else if (!m_list->currentIndex().isValid())
         m_list->setCurrentIndex(m_proxy->index(0, 0));
+}
+
+// The bulk update button counts outdated programs across the whole catalog,
+// not just the filtered list: an update stays reachable behind a filter.
+void MainWindow::updateBulkUpdateState()
+{
+    if (!m_updateAll)
+        return;
+    int updates = 0;
+    for (int row = 0; row < m_model->rowCount(); ++row) {
+        if (m_model->index(row, 0).data(ProgramModel::UpdateAvailableRole).toBool())
+            ++updates;
+    }
+    m_updateAll->setEnabled(updates > 0);
+    m_updateAll->setText(updates > 0 ? tr("Tümünü güncelle (%1)").arg(updates) : tr("Tümünü güncelle"));
 }
 
 void MainWindow::updateTrayHeader()
@@ -1062,8 +1165,10 @@ void MainWindow::runSilentInstall(const QString &key, const QString &path)
                 m_model->refreshInstalled();
                 m_model->markInstalled(key);
                 const QModelIndex current = m_list->currentIndex();
-                if (current.isValid() && current.data(ProgramModel::IdRole).toString() == key)
+                if (current.isValid() && current.data(ProgramModel::IdRole).toString() == key) {
                     m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
+                    m_detail->setUpdateAvailable(current.data(ProgramModel::UpdateAvailableRole).toBool());
+                }
                 statusBar()->showMessage(tr("%1 kuruldu").arg(name), 6000);
                 if (m_trayIcon)
                     m_trayIcon->showMessage(tr("Kurulum tamamlandı"),
@@ -1145,6 +1250,8 @@ void MainWindow::showPage(int index)
     }
     if (QPushButton *button = m_toolButtons.value(index))
         button->setChecked(true);
+    if (index == 6)
+        m_downloadsPage->reload();
     m_pages->setCurrentIndex(index);
     fadeIn(m_pages->widget(index));
 }
@@ -1349,14 +1456,14 @@ void MainWindow::showCommandPalette()
         commands[chosen].run();
 }
 
-void MainWindow::installWithWinget(const QStringList &packageIds, bool silent)
+void MainWindow::installWithWinget(const QStringList &packageIds, bool silent, bool upgrade)
 {
     if (packageIds.isEmpty())
         return;
 
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(tr("winget ile kurulum"));
+    dialog->setWindowTitle(upgrade ? tr("winget ile güncelleme") : tr("winget ile kurulum"));
     dialog->resize(640, 360);
 
     auto *log = new QPlainTextEdit;
@@ -1380,16 +1487,16 @@ void MainWindow::installWithWinget(const QStringList &packageIds, bool silent)
     process->setProcessChannelMode(QProcess::MergedChannels);
 
     auto remaining = QSharedPointer<QStringList>::create(packageIds);
-    const auto startNext = [process, remaining, log, cancel, closeButton, silent]() {
+    const auto startNext = [process, remaining, log, cancel, closeButton, silent, upgrade]() {
         if (remaining->isEmpty()) {
-            log->appendPlainText(tr("Tüm kurulumlar tamamlandı."));
+            log->appendPlainText(upgrade ? tr("Tüm güncellemeler tamamlandı.") : tr("Tüm kurulumlar tamamlandı."));
             cancel->setEnabled(false);
             closeButton->setEnabled(true);
             return;
         }
         const QString id = remaining->takeFirst();
-        log->appendPlainText(tr("winget install --id %1").arg(id));
-        QStringList args { u"install"_s, u"--id"_s, id, u"-e"_s,
+        log->appendPlainText(upgrade ? tr("winget upgrade --id %1").arg(id) : tr("winget install --id %1").arg(id));
+        QStringList args { upgrade ? u"upgrade"_s : u"install"_s, u"--id"_s, id, u"-e"_s,
                            u"--accept-source-agreements"_s, u"--accept-package-agreements"_s };
         if (silent)
             args.append(u"--silent"_s);
@@ -1421,9 +1528,33 @@ void MainWindow::installWithWinget(const QStringList &packageIds, bool silent)
             process->kill();
         }
     });
+    if (upgrade) {
+        // The badges and the bulk button come from the registry: re-read it
+        // once the dialog closes so upgraded programs drop off the list.
+        connect(dialog, &QDialog::finished, this, [this] {
+            m_model->refreshInstalled();
+            updateContentState();
+        });
+    }
 
     startNext();
     dialog->open();
+}
+
+void MainWindow::scheduleUpdateChecks(bool checkNow)
+{
+    const int hours = QSettings().value(u"updates/intervalHours"_s, 0).toInt();
+    if (checkNow && hours >= 0)   // -1 means the user turned automatic checks off
+        QTimer::singleShot(3000, this, [this] { checkForUpdates(false); });
+    if (hours > 0) {
+        if (!m_updateTimer) {
+            m_updateTimer = new QTimer(this);
+            connect(m_updateTimer, &QTimer::timeout, this, [this] { checkForUpdates(false); });
+        }
+        m_updateTimer->start(hours * 60 * 60 * 1000);
+    } else if (m_updateTimer) {
+        m_updateTimer->stop();
+    }
 }
 
 void MainWindow::checkForUpdates(bool manual)

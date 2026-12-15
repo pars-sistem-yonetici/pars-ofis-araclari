@@ -417,6 +417,17 @@ void LicensePage::clearLayout(QVBoxLayout *layout)
     }
 }
 
+LicensePage::~LicensePage()
+{
+    // A running ospp query emits from QProcess's destructor; without this the
+    // lambdas below would touch widgets that are already destroyed during
+    // window teardown.
+    if (m_osppProcess) {
+        m_osppProcess->disconnect(this);
+        m_osppProcess->kill();
+    }
+}
+
 void LicensePage::refresh()
 {
     clearLayout(m_productLayout);
@@ -454,17 +465,26 @@ void LicensePage::queryOspp()
     }
     m_osppStatus->setText(tr("Lisanslar sorgulanıyor…"));
 
+    // One query at a time: a refresh must not pile up cscript processes.
+    if (m_osppProcess) {
+        m_osppProcess->disconnect(this);
+        m_osppProcess->kill();
+        m_osppProcess->deleteLater();
+    }
     auto *process = new QProcess(this);
+    m_osppProcess = process;
 #ifdef Q_OS_WIN
     process->setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *arguments) {
         arguments->flags |= CREATE_NO_WINDOW;
     });
 #endif
     connect(process, &QProcess::finished, this, [this, process] {
+        m_osppProcess = nullptr;
         parseOspp(QString::fromLocal8Bit(process->readAllStandardOutput()));
         process->deleteLater();
     });
     connect(process, &QProcess::errorOccurred, this, [this, process] {
+        m_osppProcess = nullptr;
         m_osppStatus->setText(tr("Lisans sorgusu başarısız: %1").arg(process->errorString()));
         process->deleteLater();
     });

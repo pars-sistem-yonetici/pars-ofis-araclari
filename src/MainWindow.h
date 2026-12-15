@@ -23,10 +23,12 @@ class QVBoxLayout;
 class QPropertyAnimation;
 class QSystemTrayIcon;
 class QProcess;
+class QTimer;
 class DeployPage;
 class DetailPane;
 class DownloadManager;
 class DownloadRow;
+class DownloadsPage;
 class IsoPage;
 class LicensePage;
 struct UpdateInfo;
@@ -41,6 +43,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 public:
     explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow() override;
 
     // --snapshot only: leaves the tray in a representative state so the
     // screenshot shows the download UI as well as the catalog.
@@ -64,6 +67,7 @@ private:
     QWidget *buildCatalogPage();
     QWidget *buildTray();
     void updateContentState();
+    void updateBulkUpdateState();
     void updateTrayHeader();
     void setTrayExpanded(bool expanded);
     void fadeIn(QWidget *widget);
@@ -73,12 +77,16 @@ private:
     void loadCustomPrograms();
     void loadRemotePrograms();
     void showCommandPalette();
-    void installWithWinget(const QStringList &packageIds, bool silent = false);
+    void installWithWinget(const QStringList &packageIds, bool silent = false, bool upgrade = false);
     void applyUpdate(const QString &downloadedPath);
     void handleUpdate(const UpdateInfo &info, bool manual);
 
 public:
     void checkForUpdates(bool manual);
+
+    // Starts the automatic update checks from the saved interval preference:
+    // on launch, and then every N hours when an interval is chosen.
+    void scheduleUpdateChecks(bool checkNow = true);
 
 private:
     void startDownload(const QString &id, bool silent = false);
@@ -101,6 +109,7 @@ private:
     QStackedWidget *m_stack = nullptr;        // list / empty state
     QWidget *m_emptyPanel = nullptr;
     QLabel *m_count = nullptr;
+    QPushButton *m_updateAll = nullptr;
     DetailPane *m_detail = nullptr;
 
     QStackedWidget *m_pages = nullptr;        // catalog / deploy / licenses / tools
@@ -109,6 +118,7 @@ private:
     IsoPage *m_isoPage = nullptr;
     LicensePage *m_licensePage = nullptr;
     ToolsPage *m_toolsPage = nullptr;
+    DownloadsPage *m_downloadsPage = nullptr;
     SettingsPage *m_settingsPage = nullptr;
 
     QFrame *m_tray = nullptr;
@@ -123,6 +133,7 @@ private:
     QPropertyAnimation *m_trayAnimation = nullptr;
     QSystemTrayIcon *m_trayIcon = nullptr;
     QProcess *m_installProcess = nullptr;
+    QTimer *m_updateTimer = nullptr;
     bool m_updatePending = false;
     QString m_updateSha256;
     QString m_updatePortableSha256;

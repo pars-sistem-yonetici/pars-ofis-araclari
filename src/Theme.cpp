@@ -73,6 +73,55 @@ QString px(int value)
     return QString::number(value) + u"px"_s;
 }
 
+// Palettes only retint the surfaces and the accent; text and status colours
+// are shared, so a new palette cannot silently break their contrast.
+Theme::Tokens tinted(Theme::Tokens t, Theme::Palette palette, bool dark)
+{
+    switch (palette) {
+    case Theme::Palette::Paper:
+        break;
+    case Theme::Palette::Midnight:
+        if (dark) {
+            t.bg = QColor(0x0C1017); t.chrome = QColor(0x0F141C);
+            t.surface = QColor(0x131A24); t.surfaceAlt = QColor(0x1C2431);
+            t.surfaceRaised = QColor(0x17202C); t.border = QColor(0x263041);
+            t.borderStrong = QColor(0x566178);
+            t.accent = QColor(0x8FA8F0); t.accentHover = QColor(0xA9BDF6);
+            t.accentPressed = QColor(0x728ACA); t.accentText = QColor(0xA9BDF6);
+            t.accentSoft = QColor(0x1D2A45);
+        } else {
+            t.bg = QColor(0xE4E8F0); t.chrome = QColor(0xEDF0F6);
+            t.surface = QColor(0xF7F9FC); t.surfaceAlt = QColor(0xE2E7F0);
+            t.surfaceRaised = QColor(0xFCFDFF); t.border = QColor(0xD2D8E3);
+            t.borderStrong = QColor(0x7B8496);
+            t.accent = QColor(0x1E3A6E); t.accentHover = QColor(0x16305C);
+            t.accentPressed = QColor(0x102447); t.accentText = QColor(0x1E3A6E);
+            t.accentSoft = QColor(0xD8E2F4);
+        }
+        break;
+    case Theme::Palette::Sage:
+        if (dark) {
+            t.bg = QColor(0x0E1310); t.chrome = QColor(0x111711);
+            t.surface = QColor(0x151C17); t.surfaceAlt = QColor(0x1F2921);
+            t.surfaceRaised = QColor(0x19221B); t.border = QColor(0x28342A);
+            t.borderStrong = QColor(0x59685B);
+            t.accent = QColor(0x8FC7A4); t.accentHover = QColor(0xA9D8B9);
+            t.accentPressed = QColor(0x74AE8A); t.accentText = QColor(0xA9D8B9);
+            t.accentSoft = QColor(0x213328);
+        } else {
+            t.bg = QColor(0xE5E8DE); t.chrome = QColor(0xEDF0E6);
+            t.surface = QColor(0xF6F8F0); t.surfaceAlt = QColor(0xE3E7D8);
+            t.surfaceRaised = QColor(0xFBFDF6); t.border = QColor(0xD2D7C5);
+            t.borderStrong = QColor(0x7E856E);
+            t.accent = QColor(0x2D5A42); t.accentHover = QColor(0x244A36);
+            t.accentPressed = QColor(0x1B3929); t.accentText = QColor(0x2D5A42);
+            t.accentSoft = QColor(0xDCEADF);
+        }
+        break;
+    }
+    return t;
+}
+
 } // namespace
 
 Theme *Theme::instance()
@@ -99,7 +148,13 @@ Theme::Theme(QObject *parent)
 
 void Theme::apply(Mode mode)
 {
+    apply(mode, m_palette);
+}
+
+void Theme::apply(Mode mode, Palette palette)
+{
     m_mode = mode;
+    m_palette = palette;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     // Tell the platform as well, so title bars, native dialogs and menus
     // match. Before 6.8 only our own palette and style sheet switch.
@@ -118,7 +173,7 @@ void Theme::refresh()
 {
     const bool systemDark = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
     m_dark = m_mode == Mode::Dark || (m_mode == Mode::System && systemDark);
-    m_tokens = m_dark ? darkTokens() : lightTokens();
+    m_tokens = tinted(m_dark ? darkTokens() : lightTokens(), m_palette, m_dark);
 
     QApplication::setPalette(palette());
     qApp->setStyleSheet(styleSheet());   // one application-wide sheet; never per-widget

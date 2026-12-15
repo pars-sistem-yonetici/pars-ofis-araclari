@@ -27,7 +27,8 @@ public:
         UpdatedRole,
         MonogramRole,
         IconRole,
-        InstalledRole
+        InstalledRole,
+        UpdateAvailableRole
     };
 
     explicit ProgramModel(QObject *parent = nullptr);
@@ -46,6 +47,9 @@ public:
     void markInstalled(const QString &id);
 
 private:
+    // True when the installed build is older than the catalog version.
+    bool hasUpdate(const Program &program) const;
+
     QList<Program> m_programs;
     QHash<QString, QString> m_installed;
 };

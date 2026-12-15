@@ -20,6 +20,7 @@ public:
     void setProgram(const Program &program);
     void setDownloadUrl(const QString &url);
     void setInstalledStatus(const QString &status);
+    void setUpdateAvailable(bool available);
     void setWingetAvailable(bool available);
     void clear();
 
@@ -63,4 +64,5 @@ private:
     QString m_officeProductId;
     QString m_wingetId;
     bool m_wingetAvailable = false;
+    bool m_updateAvailable = false;
 };

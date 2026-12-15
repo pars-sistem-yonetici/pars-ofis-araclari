@@ -1,11 +1,13 @@
 #pragma once
 
+#include <QPointer>
 #include <QWidget>
 
 class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QProcess;
 class QPushButton;
 class QVBoxLayout;
 class OfficeSetup;
@@ -19,6 +21,7 @@ class LicensePage : public QWidget
     Q_OBJECT
 public:
     explicit LicensePage(QWidget *parent = nullptr);
+    ~LicensePage() override;
 
 signals:
     void statusMessage(const QString &message);
@@ -50,4 +53,5 @@ private:
     QLabel *m_repairStatus = nullptr;
     QPlainTextEdit *m_repairLog = nullptr;
     OfficeSetup *m_office = nullptr;
+    QPointer<QProcess> m_osppProcess;   // the running ospp.vbs query, if any
 };

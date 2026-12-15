@@ -221,8 +221,9 @@ DetailPane::DetailPane(QWidget *parent)
                                         m_architecture->currentData().toBool());
             return;
         }
+        // "Güncelle" is one click: download and install, not just download.
         if (!m_id.isEmpty())
-            emit downloadRequested(m_id, m_silent->isChecked());
+            emit downloadRequested(m_id, m_silent->isChecked() || m_updateAvailable);
     });
     connect(m_officeOptionsButton, &QPushButton::clicked, this, [this] {
         if (!m_officeProductId.isEmpty())
@@ -245,6 +246,7 @@ DetailPane::DetailPane(QWidget *parent)
 void DetailPane::setProgram(const Program &program)
 {
     m_id = program.id;
+    m_updateAvailable = false;   // refreshed by setUpdateAvailable() for the selection
     m_url = program.site;
     m_officeProductId = officeProductIdForCatalog(program.id);
     const bool microsoft = !m_officeProductId.isEmpty();
@@ -304,6 +306,11 @@ void DetailPane::updateDownloadLabel()
         m_download->setToolTip({});
         return;
     }
+    if (m_updateAvailable && (!m_downloadUrl.isEmpty() || !m_wingetId.isEmpty())) {
+        m_download->setText(tr("Güncelle"));
+        m_download->setToolTip(tr("Yeni sürümü indirir ve kurar"));
+        return;
+    }
     if (!m_downloadUrl.isEmpty()) {
         m_download->setText(tr("İndir"));
         m_download->setToolTip({});
@@ -323,6 +330,12 @@ void DetailPane::setInstalledStatus(const QString &status)
     m_installed->setText(status.isEmpty() ? tr("Yüklü değil") : status);
 }
 
+void DetailPane::setUpdateAvailable(bool available)
+{
+    m_updateAvailable = available;
+    updateDownloadLabel();
+}
+
 void DetailPane::setWingetAvailable(bool available)
 {
     m_wingetAvailable = available;
@@ -331,6 +344,7 @@ void DetailPane::setWingetAvailable(bool available)
 void DetailPane::clear()
 {
     m_id.clear();
+    m_updateAvailable = false;
     m_url.clear();
     m_officeProductId.clear();
     m_officeOptions->hide();

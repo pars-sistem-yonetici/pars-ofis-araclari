@@ -14,6 +14,7 @@ class OfficeSetup : public QObject
     Q_OBJECT
 public:
     explicit OfficeSetup(QObject *parent = nullptr);
+    ~OfficeSetup() override;
 
     bool isRunning() const { return m_running; }
     bool hasPayload() const { return m_hasPayload; }

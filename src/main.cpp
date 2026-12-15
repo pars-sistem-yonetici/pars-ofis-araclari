@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(u"Pars"_s);          // QSettings location
     QCoreApplication::setApplicationName(u"Pars Ofis Araçları"_s);
-    QCoreApplication::setApplicationVersion(u"1.4.1"_s);
+    QCoreApplication::setApplicationVersion(u"1.5.0"_s);
 
     // Fusion paints the same on every platform and honours QPalette fully,
     // which makes it the right base for a custom theme. Set it before any widget exists.
@@ -91,7 +91,8 @@ int main(int argc, char *argv[])
 
     const QSettings settings;
     const int saved = settings.value(u"appearance/mode"_s, int(Theme::Mode::System)).toInt();
-    Theme::instance()->apply(Theme::Mode(qBound(0, saved, 2)));
+    Theme::instance()->apply(Theme::Mode(qBound(0, saved, 2)),
+                             Theme::Palette(qBound(0, settings.value(u"appearance/palette"_s, 0).toInt(), 2)));
     applyLanguage(settings.value(u"appearance/language"_s, u"tr"_s).toString());
 
     // One window per user session: a second start asks the first window to
@@ -123,7 +124,7 @@ int main(int argc, char *argv[])
             }
         });
         window.show();
-        QTimer::singleShot(3000, &window, [&window] { window.checkForUpdates(false); });
+        window.scheduleUpdateChecks();
         exitCode = app.exec();
     } while (exitCode == UiReloadExitCode);
     return exitCode;

@@ -103,10 +103,19 @@ QFrame *card(const QString &title, const QString &subtitle, const QString &iconN
 
 } // namespace
 
+ToolsPage::~ToolsPage()
+{
+    // A running conversion emits from QProcess's destructor; disconnect first
+    // so the handlers cannot touch half-destroyed widgets during teardown.
+    for (QProcess *process : findChildren<QProcess *>()) {
+        process->disconnect(this);
+        process->kill();
+    }
+}
+
 ToolsPage::ToolsPage(QWidget *parent)
     : QWidget(parent)
-{
-    auto *outer = new QVBoxLayout(this);
+{    auto *outer = new QVBoxLayout(this);
     outer->setContentsMargins(Metrics::SpaceXl, Metrics::SpaceXl, Metrics::SpaceXl, Metrics::SpaceXl);
     outer->setSpacing(Metrics::SpaceLg);
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(ParsOfisAraclari VERSION 1.4.1 LANGUAGES CXX)
+project(ParsOfisAraclari VERSION 1.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,6 +30,7 @@ qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/OfficeSetup.h         src/OfficeSetup.cpp
     src/LicensePage.h         src/LicensePage.cpp
     src/ToolsPage.h           src/ToolsPage.cpp
+    src/DownloadsPage.h       src/DownloadsPage.cpp
     src/SettingsPage.h        src/SettingsPage.cpp
     src/TitleBar.h            src/TitleBar.cpp
     src/Translations.h        src/Translations.cpp

@@ -1,6 +1,7 @@
 #include "InstalledApps.h"
 
 #include <QSettings>
+#include <QVersionNumber>
 
 using namespace Qt::StringLiterals;
 
@@ -90,7 +91,7 @@ void addClickToRunEntries(QHash<QString, QString> &result)
             continue;
         }
         QString year;
-        for (const QString candidate : { u"2016"_s, u"2019"_s, u"2021"_s, u"2024"_s }) {
+        for (const QString &candidate : { u"2016"_s, u"2019"_s, u"2021"_s, u"2024"_s }) {
             if (product.contains(candidate)) {
                 year = candidate;
                 break;
@@ -122,8 +123,14 @@ QHash<QString, QString> installedProgramVersions()
                 }
             }
             if (match) {
-                result.insert(it.key(), entry.version);
-                break;
+                // Several uninstall entries can describe the same product (for
+                // example an old and a new VLC side by side): keep the newest.
+                const auto current = result.constFind(it.key());
+                const QVersionNumber candidate = QVersionNumber::fromString(entry.version);
+                const QVersionNumber existing = current == result.cend()
+                    ? QVersionNumber() : QVersionNumber::fromString(*current);
+                if (current == result.cend() || candidate > existing)
+                    result.insert(it.key(), entry.version);
             }
         }
     }

@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFontDatabase>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -99,6 +100,24 @@ SettingsPage::SettingsPage(QWidget *parent)
     });
     themeLayout->addWidget(m_theme, 0, Qt::AlignLeft);
 
+    m_palette = new QComboBox;
+    m_palette->addItem(tr("Sıcak kâğıt"), int(Theme::Palette::Paper));
+    m_palette->addItem(tr("Gece mavisi"), int(Theme::Palette::Midnight));
+    m_palette->addItem(tr("Adaçayı"), int(Theme::Palette::Sage));
+    m_palette->setCurrentIndex(m_palette->findData(int(Theme::instance()->colorPalette())));
+    m_palette->setMaximumWidth(240);
+    m_palette->setAccessibleName(tr("Renk paleti"));
+    connect(m_palette, &QComboBox::currentIndexChanged, this, [this](int index) {
+        const auto palette = Theme::Palette(m_palette->itemData(index).toInt());
+        Theme::instance()->apply(Theme::instance()->mode(), palette);
+        QSettings().setValue(u"appearance/palette"_s, int(palette));
+    });
+    connect(Theme::instance(), &Theme::changed, m_palette, [this] {
+        const QSignalBlocker blocker(m_palette);
+        m_palette->setCurrentIndex(m_palette->findData(int(Theme::instance()->colorPalette())));
+    });
+    themeLayout->addWidget(m_palette, 0, Qt::AlignLeft);
+
     auto *language = new QComboBox;
     language->addItem(u"Türkçe"_s, u"tr"_s);
     language->addItem(u"English"_s, u"en"_s);
@@ -156,6 +175,59 @@ SettingsPage::SettingsPage(QWidget *parent)
     folderLayout->addWidget(folder);
     folderLayout->addLayout(folderButtons);
     layout->addWidget(folderCard);
+
+    /* ---- Download settings ---- */
+    auto *downloadCard = card(tr("İndirme ayarları"),
+                              tr("Eşzamanlı indirme sayısı, hız sınırı ve proxy."), u"sliders"_s);
+    auto *downloadLayout = static_cast<QVBoxLayout *>(downloadCard->layout());
+    auto *concurrent = new QComboBox;
+    for (int i = 1; i <= 6; ++i)
+        concurrent->addItem(QString::number(i), i);
+    concurrent->setCurrentIndex(qMax(0, concurrent->findData(
+        QSettings().value(u"downloads/maxConcurrent"_s, 3).toInt())));
+    concurrent->setMaximumWidth(120);
+    concurrent->setAccessibleName(tr("Eşzamanlı indirme sayısı"));
+    auto *rate = new QComboBox;
+    rate->addItem(tr("Sınırsız"), 0);
+    rate->addItem(u"512 KB/s"_s, 512);
+    rate->addItem(u"1 MB/s"_s, 1024);
+    rate->addItem(u"2 MB/s"_s, 2048);
+    rate->addItem(u"5 MB/s"_s, 5120);
+    rate->addItem(u"10 MB/s"_s, 10240);
+    rate->setCurrentIndex(qMax(0, rate->findData(
+        QSettings().value(u"downloads/rateLimitKBps"_s, 0).toInt())));
+    rate->setMaximumWidth(160);
+    rate->setAccessibleName(tr("İndirme hız sınırı"));
+    auto *proxy = new QLineEdit;
+    proxy->setPlaceholderText(u"http://host:port"_s);
+    proxy->setText(QSettings().value(u"network/proxy"_s).toString());
+    proxy->setAccessibleName(tr("Proxy adresi"));
+    proxy->setToolTip(tr("Boş bırakılırsa sistem proxy'si kullanılır."));
+
+    const auto notify = [this] { emit downloadSettingsChanged(); };
+    connect(concurrent, &QComboBox::currentIndexChanged, this, [concurrent, notify](int index) {
+        QSettings().setValue(u"downloads/maxConcurrent"_s, concurrent->itemData(index).toInt());
+        notify();
+    });
+    connect(rate, &QComboBox::currentIndexChanged, this, [rate, notify](int index) {
+        QSettings().setValue(u"downloads/rateLimitKBps"_s, rate->itemData(index).toInt());
+        notify();
+    });
+    connect(proxy, &QLineEdit::editingFinished, this, [proxy, notify] {
+        QSettings().setValue(u"network/proxy"_s, proxy->text().trimmed());
+        notify();
+    });
+
+    auto *downloadForm = new QFormLayout;
+    downloadForm->setHorizontalSpacing(Metrics::SpaceLg);
+    downloadForm->setVerticalSpacing(Metrics::SpaceSm);
+    downloadForm->addRow(tr("Eşzamanlı indirme:"), concurrent);
+    downloadForm->addRow(tr("Hız sınırı:"), rate);
+    downloadForm->addRow(tr("Proxy:"), proxy);
+    downloadLayout->addLayout(downloadForm);
+    downloadLayout->addWidget(uiLabel(
+        tr("Proxy boşsa sistem ayarları kullanılır; hız sınırı tüm indirmeleri birlikte kapsar."), "meta"));
+    layout->addWidget(downloadCard);
 
     /* ---- Download history ---- */
     auto *historyCard = card(tr("Son indirmeler"), tr("Tamamlanan indirmeler. Bir kayda çift tıklayınca klasörü açılır."), u"download"_s);
@@ -239,6 +311,22 @@ SettingsPage::SettingsPage(QWidget *parent)
     auto *checkUpdates = uiButton(tr("Güncellemeleri kontrol et"), "primary");
     auto *updateStatus = uiLabel(tr("Geçerli sürüm: %1").arg(QCoreApplication::applicationVersion()), "meta");
     updateLayout->addWidget(checkUpdates, 0, Qt::AlignLeft);
+    updateLayout->addWidget(uiLabel(tr("Otomatik denetim"), "section"));
+    auto *interval = new QComboBox;
+    interval->addItem(tr("Yalnızca açılışta"), 0);
+    interval->addItem(tr("Her 6 saatte bir"), 6);
+    interval->addItem(tr("Her 12 saatte bir"), 12);
+    interval->addItem(tr("Her 24 saatte bir"), 24);
+    interval->addItem(tr("Hiçbir zaman"), -1);
+    interval->setCurrentIndex(qMax(0, interval->findData(QSettings().value(u"updates/intervalHours"_s, 0).toInt())));
+    interval->setMaximumWidth(240);
+    interval->setAccessibleName(tr("Otomatik güncelleme denetimi"));
+    connect(interval, &QComboBox::currentIndexChanged, this, [this, interval](int index) {
+        const int hours = interval->itemData(index).toInt();
+        QSettings().setValue(u"updates/intervalHours"_s, hours);
+        emit updateIntervalChanged(hours);
+    });
+    updateLayout->addWidget(interval, 0, Qt::AlignLeft);
     updateLayout->addWidget(updateStatus);
     connect(checkUpdates, &QPushButton::clicked, this, [this] { emit checkUpdatesRequested(); });
     layout->addWidget(updateCard);
