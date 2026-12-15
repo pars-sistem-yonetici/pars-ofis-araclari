@@ -9,17 +9,17 @@ Qt 6 Widgets ile C++17 üzerine yazıldı. Arayüz Türkçe ve İngilizce.
 
 ## Ekran görüntüleri
 
-| Katalog | Dağıtım oluştur |
-|---|---|
-| ![Katalog](docs/screenshots/catalog.png) | ![Dağıtım oluştur](docs/screenshots/deploy.png) |
+![Katalog](docs/screenshots/catalog.png)
 
-| ISO indir | Lisanslar |
-|---|---|
-| ![ISO indir](docs/screenshots/iso.png) | ![Lisanslar](docs/screenshots/licenses.png) |
+![Dağıtım oluştur](docs/screenshots/deploy.png)
 
-| Araçlar | Ayarlar |
-|---|---|
-| ![Araçlar](docs/screenshots/tools.png) | ![Ayarlar](docs/screenshots/settings.png) |
+![ISO indir](docs/screenshots/iso.png)
+
+![Lisanslar](docs/screenshots/licenses.png)
+
+![Araçlar](docs/screenshots/tools.png)
+
+![Ayarlar](docs/screenshots/settings.png)
 
 ## Özellikler
 
