@@ -125,6 +125,7 @@ private:
     QProcess *m_installProcess = nullptr;
     bool m_updatePending = false;
     QString m_updateSha256;
+    QString m_updatePortableSha256;
     bool m_animate = true;
 
     DownloadManager *m_manager = nullptr;

@@ -171,6 +171,11 @@ MainWindow::MainWindow(QWidget *parent)
                     m_updatePending = false;
                     applyUpdate(path);
                 }
+                if (key == u"update-portable"_s && !m_updatePortableSha256.isEmpty()) {
+                    // Reuse the generic post-download verification for the package.
+                    m_customHashes.insert(key, m_updatePortableSha256);
+                    m_updatePortableSha256.clear();
+                }
                 if (DownloadRow *row = m_downloadRows.value(key))
                     row->setLocalFile(path);
                 if (m_silentInstalls.take(key))
@@ -202,11 +207,19 @@ MainWindow::MainWindow(QWidget *parent)
                         return;
                     DownloadRow *row = m_downloadRows.value(key);
                     const QString expected = m_customHashes.value(key);
-                    if (!expected.isEmpty() && actual.compare(expected, Qt::CaseInsensitive) != 0) {
+                    const bool mismatch = !expected.isEmpty() && actual.compare(expected, Qt::CaseInsensitive) != 0;
+                    if (mismatch) {
                         if (row)
                             row->setFailed(tr("SHA-256 uyuşmuyor"));
                         statusBar()->showMessage(tr("Dosya doğrulanamadı: %1").arg(QFileInfo(path).fileName()), 8000);
-                    } else if (!expected.isEmpty()) {
+                        if (key == u"update-portable"_s) {
+                            QFile::remove(path);
+                            QMessageBox::critical(this, tr("Güncelleme"),
+                                                  tr("SHA-256 doğrulaması başarısız: paket bozuk veya değiştirilmiş. Dosya silinecek."));
+                        }
+                        return;
+                    }
+                    if (!expected.isEmpty()) {
                         if (row)
                             row->setStatusText(tr("Doğrulandı (SHA-256)"));
                         statusBar()->showMessage(tr("SHA-256 doğrulandı: %1").arg(QFileInfo(path).fileName()), 6000);
@@ -216,6 +229,13 @@ MainWindow::MainWindow(QWidget *parent)
                             row->setToolTip(actual);
                         }
                         statusBar()->showMessage(tr("SHA-256: %1").arg(actual), 8000);
+                    }
+                    if (key == u"update-portable"_s) {
+                        if (QMessageBox::question(this, tr("Güncelleme"),
+                                                  tr("Taşınabilir güncelleme indirildi:\n%1\n\nZip dosyasını açıp uygulama klasörünün üzerine kopyalayın. Klasör açılsın mı?")
+                                                      .arg(QDir::toNativeSeparators(path)))
+                            == QMessageBox::Yes)
+                            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
                     }
                 });
                 watcher->setFuture(QtConcurrent::run(sha256OfFile, path));
@@ -1442,8 +1462,30 @@ void MainWindow::handleUpdate(const UpdateInfo &info, bool manual)
                                 .entryList({ u"unins*.exe"_s }, QDir::Files)
                                 .isEmpty();
     if (!installed) {
+        // A portable copy updates by downloading the portable package; the
+        // in-app downloader gives it progress, pause/resume and a SHA-256 check.
+        if (!info.portableUrl.isEmpty()) {
+            if (QMessageBox::question(this, tr("Güncelleme"),
+                                      tr("Yeni sürüm %1 yayımlandı. Taşınabilir paket indirilsin mi?\n\n%2")
+                                          .arg(info.version, info.notes.left(600)))
+                != QMessageBox::Yes)
+                return;
+            m_updatePortableSha256 = info.portableSha256;
+            enqueueDownload(u"update-portable"_s, tr("Güncelleme %1 (taşınabilir)").arg(info.version),
+                            QUrl(info.portableUrl), 0);
+            return;
+        }
         if (QMessageBox::question(this, tr("Güncelleme"),
                                   tr("Yeni sürüm %1 yayımlandı. Taşınabilir sürüm otomatik güncellenmez; sürüm sayfası açılsın mı?")
+                                      .arg(info.version))
+            == QMessageBox::Yes)
+            QDesktopServices::openUrl(QUrl(info.pageUrl));
+        return;
+    }
+
+    if (info.setupUrl.isEmpty()) {
+        if (QMessageBox::question(this, tr("Güncelleme"),
+                                  tr("Yeni sürüm %1 yayımlandı. Bu sürümde kurulum paketi yok; sürüm sayfası açılsın mı?")
                                       .arg(info.version))
             == QMessageBox::Yes)
             QDesktopServices::openUrl(QUrl(info.pageUrl));

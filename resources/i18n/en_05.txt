@@ -53,3 +53,7 @@ Resmi indirme sayfasını açar	Opens the official download page
 %1 winget ile kuruluyor	Installing %1 with winget
 winget ile sessiz kur	Install silently with winget
 %1 sessizce kuruluyor	Installing %1 silently
+Güncelleme %1 (taşınabilir)	Update %1 (portable)
+Yeni sürüm %1 yayımlandı. Taşınabilir paket indirilsin mi?\n\n%2	Version %1 is available. Download the portable package?\n\n%2
+Yeni sürüm %1 yayımlandı. Bu sürümde kurulum paketi yok; sürüm sayfası açılsın mı?	Version %1 is available. This release has no setup package; open the release page?
+Taşınabilir güncelleme indirildi:\n%1\n\nZip dosyasını açıp uygulama klasörünün üzerine kopyalayın. Klasör açılsın mı?	Portable update downloaded:\n%1\n\nExtract the zip over the application folder. Open the folder?

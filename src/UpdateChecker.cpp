@@ -15,6 +15,7 @@ namespace {
 const QString LatestReleaseUrl =
     u"https://api.github.com/repos/pars-sistem-yonetici/pars-ofis-araclari/releases/latest"_s;
 const QString SetupPrefix = u"Pars-Ofis-Araclari-Setup-"_s;
+const QString PortablePrefix = u"Pars-Ofis-Araclari-Portable-"_s;
 } // namespace
 
 UpdateChecker::UpdateChecker(QObject *parent)
@@ -47,20 +48,28 @@ void UpdateChecker::check()
             for (const QJsonValue &asset : release.value(u"assets"_s).toArray()) {
                 const QJsonObject object = asset.toObject();
                 const QString name = object.value(u"name"_s).toString();
-                if (name.startsWith(SetupPrefix) && name.endsWith(u".exe"_s)) {
+                const bool isSetup = name.startsWith(SetupPrefix) && name.endsWith(u".exe"_s);
+                const bool isPortable = name.startsWith(PortablePrefix) && name.endsWith(u".zip"_s);
+                if (!isSetup && !isPortable)
+                    continue;
+                const QString digest = object.value(u"digest"_s).toString();
+                const QString sha = digest.startsWith(u"sha256:"_s) ? digest.mid(7) : QString();
+                if (isSetup) {
                     info.setupUrl = object.value(u"browser_download_url"_s).toString();
-                    const QString digest = object.value(u"digest"_s).toString();
-                    if (digest.startsWith(u"sha256:"_s))
-                        info.setupSha256 = digest.mid(7);
-                    break;
+                    info.setupSha256 = sha;
+                } else {
+                    info.portableUrl = object.value(u"browser_download_url"_s).toString();
+                    info.portableSha256 = sha;
                 }
+                if (!info.setupUrl.isEmpty() && !info.portableUrl.isEmpty())
+                    break;
             }
 
             const QVersionNumber current = QVersionNumber::fromString(QCoreApplication::applicationVersion());
             const QVersionNumber latest = QVersionNumber::fromString(info.version);
             if (latest.isNull())
                 info.status = UpdateInfo::Status::Failed;
-            else if (info.setupUrl.isEmpty())
+            else if (info.setupUrl.isEmpty() && info.portableUrl.isEmpty())
                 info.status = UpdateInfo::Status::NoPackage;
             else if (latest > current)
                 info.status = UpdateInfo::Status::Available;
