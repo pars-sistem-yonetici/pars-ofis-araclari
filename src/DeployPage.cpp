@@ -383,7 +383,8 @@ QString DeployPage::buildXml() const
     }
 
     writer.writeStartElement(u"Display"_s);
-    writer.writeAttribute(u"Level"_s, u"Full"_s);
+    // Silent install: ODT shows no UI of its own (UAC may still prompt).
+    writer.writeAttribute(u"Level"_s, u"None"_s);
     writer.writeAttribute(u"AcceptEULA"_s, u"TRUE"_s);
     writer.writeEndElement();
 
