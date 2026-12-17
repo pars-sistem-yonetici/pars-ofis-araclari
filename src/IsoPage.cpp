@@ -101,10 +101,12 @@ void IsoPage::beginSetup(bool install)
     m_log->clear();
     m_startSetup->setEnabled(false);
     m_installSetup->setEnabled(false);
+    m_isoSetup->setEnabled(false);
     m_cancelSetup->setEnabled(true);
     m_makeIso->setEnabled(false);
     if (!m_isoFolder->text().trimmed().isEmpty())
         m_setup->setWorkDirectory(m_isoFolder->text());
+    m_setup->setExpectedSizeMB(estimatedSizeMB());
     m_setup->start(m_xml->toPlainText(), install);
 }
 
@@ -260,12 +262,14 @@ QWidget *IsoPage::buildSetupCard()
     actions->setSpacing(Metrics::SpaceSm);
     m_startSetup = uiButton(tr("İndir"));
     m_installSetup = uiButton(tr("İndir ve kur"), "primary");
+    m_isoSetup = uiButton(tr("İndir ve ISO oluştur…"));
     m_cancelSetup = uiButton(tr("İptal"));
     m_cancelSetup->setEnabled(false);
     m_makeIso = uiButton(tr("ISO oluştur…"));
     m_makeIso->setEnabled(false);
     actions->addWidget(m_installSetup);
     actions->addWidget(m_startSetup);
+    actions->addWidget(m_isoSetup);
     actions->addWidget(m_cancelSetup);
     actions->addWidget(m_makeIso);
     actions->addStretch(1);
@@ -288,6 +292,20 @@ QWidget *IsoPage::buildSetupCard()
 
     connect(m_startSetup, &QPushButton::clicked, this, [this] { beginSetup(false); });
     connect(m_installSetup, &QPushButton::clicked, this, &IsoPage::startInstall);
+    connect(m_isoSetup, &QPushButton::clicked, this, [this] {
+        if (m_setup->oscdimgPath().isEmpty()) {
+            QMessageBox::warning(this, tr("ISO oluşturulamadı"),
+                                 tr("oscdimg kurulu değil. Önce ADK’yı kur düğmesini kullan."));
+            return;
+        }
+        const QString path = QFileDialog::getSaveFileName(this, tr("ISO dosyasını kaydet"),
+                                                          u"OFIS_ISO.iso"_s,
+                                                          tr("ISO dosyası (*.iso)"));
+        if (path.isEmpty())
+            return;
+        m_pendingIsoPath = path;
+        beginSetup(false);
+    });
     connect(m_cancelSetup, &QPushButton::clicked, this, [this] { m_setup->cancel(); });
     connect(m_makeIso, &QPushButton::clicked, this, [this] {
         const QString path = QFileDialog::getSaveFileName(this, tr("ISO dosyasını kaydet"),
@@ -312,10 +330,16 @@ QWidget *IsoPage::buildSetupCard()
     connect(m_setup, &OfficeSetup::finished, this, [this](bool success, const QString &message) {
         m_startSetup->setEnabled(true);
         m_installSetup->setEnabled(true);
+        m_isoSetup->setEnabled(true);
         m_cancelSetup->setEnabled(false);
         m_payloadReady = success;
         refreshIsoState();
         emit statusMessage(message);
+        // "İndir ve ISO oluştur": finish the job the button promised.
+        const QString pending = m_pendingIsoPath;
+        m_pendingIsoPath.clear();
+        if (success && !pending.isEmpty())
+            m_setup->createIso(pending);
     });
     connect(m_setup, &OfficeSetup::isoFinished, this, [this](bool success, const QString &message) {
         emit statusMessage(message);

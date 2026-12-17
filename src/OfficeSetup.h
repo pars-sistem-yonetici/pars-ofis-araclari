@@ -21,6 +21,9 @@ public:
     QString workDirectory() const { return m_workDir; }
     // Where the ODT payload is downloaded (and what the ISO is built from).
     void setWorkDirectory(const QString &directory);
+    // Rough total of the download, used to turn the on-disk size into a
+    // percentage while ODT gives no progress output of its own.
+    void setExpectedSizeMB(int megabytes);
     QString oscdimgPath() const;
 
     void start(const QString &configurationXml, bool installAfterDownload = false);
@@ -51,6 +54,8 @@ private:
     QString m_odtPath;
     QString m_setupPath;
     QString m_configPath;
+    int m_expectedSizeMB = 0;
+    int m_downloadAttempts = 0;
     bool m_running = false;
     bool m_hasPayload = false;
     bool m_cancelled = false;

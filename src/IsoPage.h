@@ -58,8 +58,10 @@ private:
     QPlainTextEdit *m_log = nullptr;
     QPushButton *m_startSetup = nullptr;
     QPushButton *m_installSetup = nullptr;
+    QPushButton *m_isoSetup = nullptr;
     QPushButton *m_cancelSetup = nullptr;
     QPushButton *m_makeIso = nullptr;
+    QString m_pendingIsoPath;   // set when the download should end in an ISO
     QLabel *m_isoHint = nullptr;
     QLineEdit *m_isoFolder = nullptr;
     QPushButton *m_installAdk = nullptr;

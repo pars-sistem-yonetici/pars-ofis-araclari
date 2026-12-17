@@ -5,11 +5,13 @@
 #include "OfficeProducts.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QUrl>
 
 using namespace Qt::StringLiterals;
@@ -89,6 +91,7 @@ void OfficeSetup::start(const QString &configurationXml, bool installAfterDownlo
     m_cancelled = false;
     m_install = installAfterDownload;
     m_configureOnly = false;
+    m_downloadAttempts = 0;
     QDir().mkpath(m_workDir);
 
     m_configPath = m_workDir + u"/configuration.xml"_s;
@@ -211,12 +214,30 @@ void OfficeSetup::verifySetupAndRun()
 void OfficeSetup::runDownload()
 {
     emit log(tr("Office kurulum dosyaları indiriliyor; bu birkaç GB tutabilir…"));
-    emit progress(0);
+    emit progress(m_expectedSizeMB > 0 ? 0 : -1);
 
     auto *process = new QProcess(this);
     m_process = process;
     process->setWorkingDirectory(m_workDir);
     process->setProcessChannelMode(QProcess::MergedChannels);
+
+    // ODT shows no percentage of its own when its UI is off, so the on-disk
+    // size of the payload is the progress source.
+    auto *watch = new QTimer(process);
+    watch->setInterval(1500);
+    connect(watch, &QTimer::timeout, this, [this] {
+        if (!m_running)
+            return;
+        qint64 bytes = 0;
+        QDirIterator it(m_workDir, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            it.next();
+            bytes += it.fileInfo().size();
+        }
+        const qint64 expected = qint64(m_expectedSizeMB) * 1024 * 1024;
+        emit progress(expected > 0 ? qBound(0, int(bytes * 100 / expected), 99) : -1);
+    });
+    watch->start();
 
     connect(process, &QProcess::readyRead, this, [this, process] {
         appendLog(QString::fromLocal8Bit(process->readAll()));
@@ -230,11 +251,22 @@ void OfficeSetup::runDownload()
         }
         if (code == 0) {
             m_hasPayload = true;
+            emit progress(100);
             if (m_install) {
                 runInstall();
                 return;
             }
             finish(true, tr("Office kurulum dosyaları indirildi: %1").arg(QDir::toNativeSeparators(m_workDir)));
+        } else if (m_downloadAttempts < 2) {
+            // The C2R transport occasionally fails on a file lock and picks up
+            // again on a new run; ODT resumes from the files already on disk.
+            ++m_downloadAttempts;
+            emit log(tr("İndirme başarısız (kod %1); yeniden denenecek (%2/3)…")
+                         .arg(code).arg(m_downloadAttempts + 1));
+            QTimer::singleShot(5000, this, [this] {
+                if (m_running && !m_cancelled)
+                    runDownload();
+            });
         } else {
             finish(false, tr("Office indirmesi başarısız oldu (kod %1)").arg(code));
         }
@@ -296,6 +328,11 @@ void OfficeSetup::cancel()
     if (m_downloader->contains(u"odt"_s))
         m_downloader->cancel(u"odt"_s);
     finish(false, tr("İptal edildi"));
+}
+
+void OfficeSetup::setExpectedSizeMB(int megabytes)
+{
+    m_expectedSizeMB = qMax(0, megabytes);
 }
 
 bool OfficeSetup::createIso(const QString &isoPath)
