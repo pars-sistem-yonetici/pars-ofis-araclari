@@ -141,9 +141,30 @@ void OfficeSetup::extractDeploymentTool()
         return;
     }
     emit log(tr("Office Deployment Tool açılıyor…"));
+    emit log(tr("Yönetici izni istenirse onaylayın."));
+
+    // The ODT extractor is marked requireAdministrator: CreateProcess (what
+    // QProcess uses) cannot start it without elevation and fails silently from
+    // the user's point of view. ShellExecute can raise the UAC prompt, so the
+    // extraction goes through PowerShell's Start-Process -Verb RunAs.
+    const auto quoted = [](QString path) {
+        return QDir::toNativeSeparators(path).replace(u"'"_s, u"''"_s);
+    };
+    const QString script =
+        u"$p = Start-Process -FilePath '%1' -ArgumentList '/extract:\"%2\" /quiet' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"_s
+            .arg(quoted(m_odtPath), quoted(m_workDir));
+    const QByteArray encoded = QByteArray(reinterpret_cast<const char *>(script.utf16()), script.size() * 2).toBase64();
 
     auto *process = new QProcess(this);
     m_process = process;
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        m_process = nullptr;
+        process->deleteLater();
+        finish(false, tr("Office Deployment Tool başlatılamadı."));
+    });
     connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
         m_process = nullptr;
         process->deleteLater();
@@ -157,7 +178,9 @@ void OfficeSetup::extractDeploymentTool()
         }
         verifySetupAndRun();
     });
-    process->start(m_odtPath, { u"/extract:"_s + QDir::toNativeSeparators(m_workDir), u"/quiet"_s });
+    process->start(u"powershell.exe"_s,
+                   { u"-NoProfile"_s, u"-WindowStyle"_s, u"Hidden"_s, u"-EncodedCommand"_s,
+                     QString::fromLatin1(encoded) });
 }
 
 void OfficeSetup::verifySetupAndRun()

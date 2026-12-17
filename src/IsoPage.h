@@ -42,6 +42,8 @@ private:
     void prepareFolder();
     void openOdtPage();
     void beginSetup(bool install);
+    void installAdk();
+    void refreshIsoState();
 
     QComboBox *m_product = nullptr;
     QComboBox *m_channel = nullptr;
@@ -58,4 +60,7 @@ private:
     QPushButton *m_cancelSetup = nullptr;
     QPushButton *m_makeIso = nullptr;
     QLabel *m_isoHint = nullptr;
+    QPushButton *m_installAdk = nullptr;
+    bool m_payloadReady = false;   // the ODT download in this session succeeded
+    bool m_adkInstalling = false;
 };

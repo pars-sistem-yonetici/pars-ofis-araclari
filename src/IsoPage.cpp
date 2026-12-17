@@ -18,6 +18,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
@@ -246,6 +247,13 @@ QWidget *IsoPage::buildSetupCard()
     m_isoHint->setWordWrap(true);
     layout->addWidget(m_isoHint);
 
+    m_installAdk = uiButton(tr("ADK’yı kur (oscdimg)"));
+    m_installAdk->setIcon(themedIcon(u"download"_s));
+    m_installAdk->setToolTip(tr("Windows ADK’nın Deployment Tools bileşenini indirip sessizce kurar."));
+    connect(m_installAdk, &QPushButton::clicked, this, &IsoPage::installAdk);
+    layout->addWidget(m_installAdk, 0, Qt::AlignLeft);
+    refreshIsoState();
+
     connect(m_startSetup, &QPushButton::clicked, this, [this] { beginSetup(false); });
     connect(m_installSetup, &QPushButton::clicked, this, &IsoPage::startInstall);
     connect(m_cancelSetup, &QPushButton::clicked, this, [this] { m_setup->cancel(); });
@@ -273,7 +281,8 @@ QWidget *IsoPage::buildSetupCard()
         m_startSetup->setEnabled(true);
         m_installSetup->setEnabled(true);
         m_cancelSetup->setEnabled(false);
-        m_makeIso->setEnabled(success && !m_setup->oscdimgPath().isEmpty());
+        m_payloadReady = success;
+        refreshIsoState();
         emit statusMessage(message);
     });
     connect(m_setup, &OfficeSetup::isoFinished, this, [this](bool success, const QString &message) {
@@ -282,6 +291,64 @@ QWidget *IsoPage::buildSetupCard()
             QMessageBox::information(this, tr("ISO hazır"), message);
     });
     return card;
+}
+
+void IsoPage::refreshIsoState()
+{
+    const QString oscdimg = m_setup->oscdimgPath();
+    m_isoHint->setText(oscdimg.isEmpty()
+                           ? tr("ISO oluşturmak için Windows ADK (oscdimg) gerekir.")
+                           : tr("ISO için oscdimg hazır: %1").arg(QDir::toNativeSeparators(oscdimg)));
+    m_installAdk->setVisible(oscdimg.isEmpty());
+    m_installAdk->setEnabled(oscdimg.isEmpty() && !m_adkInstalling);
+    m_makeIso->setEnabled(m_payloadReady && !oscdimg.isEmpty());
+}
+
+void IsoPage::installAdk()
+{
+    if (m_adkInstalling)
+        return;
+    // oscdimg cannot ship inside the app (Microsoft's ADK licence), so the
+    // Deployment Tools component is installed on demand, silently.
+    if (QMessageBox::question(this, tr("ADK kurulumu"),
+                              tr("Windows ADK’nın Deployment Tools bileşeni (ISO için oscdimg) indirilip "
+                                 "sessizce kurulacak. Yönetici izni istenebilir. Devam edilsin mi?"))
+        != QMessageBox::Yes)
+        return;
+
+    m_adkInstalling = true;
+    refreshIsoState();
+    m_log->appendPlainText(tr("Windows ADK indiriliyor ve kuruluyor… (yönetici izni istenirse onaylayın)"));
+
+    const QString script =
+        u"$ErrorActionPreference = 'Stop'; "
+        "$target = Join-Path $env:TEMP 'adksetup.exe'; "
+        "Invoke-WebRequest 'https://go.microsoft.com/fwlink/?linkid=2289980' -OutFile $target -UseBasicParsing; "
+        "$p = Start-Process -FilePath $target -ArgumentList '/quiet','/features','OptionId.DeploymentTools','/ceip','off','/norestart' "
+        "-Verb RunAs -Wait -PassThru; exit $p.ExitCode"_s;
+    const QByteArray encoded = QByteArray(reinterpret_cast<const char *>(script.utf16()), script.size() * 2).toBase64();
+
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::readyRead, this, [this, process] {
+        const QString text = QString::fromLocal8Bit(process->readAll()).trimmed();
+        if (!text.isEmpty())
+            m_log->appendPlainText(text);
+    });
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
+        process->deleteLater();
+        m_adkInstalling = false;
+        if (code == 0)
+            m_log->appendPlainText(tr("ADK kurulumu tamamlandı."));
+        else
+            m_log->appendPlainText(tr("Windows ADK kurulamadı (kod %1). Yönetici iznini onayladınız mı?").arg(code));
+        refreshIsoState();
+        if (code == 0 && !m_setup->oscdimgPath().isEmpty())
+            emit statusMessage(tr("oscdimg hazır"));
+    });
+    process->start(u"powershell.exe"_s,
+                   { u"-NoProfile"_s, u"-WindowStyle"_s, u"Hidden"_s, u"-EncodedCommand"_s,
+                     QString::fromLatin1(encoded) });
 }
 
 void IsoPage::refreshChannels()

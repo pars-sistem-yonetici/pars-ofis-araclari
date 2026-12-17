@@ -100,3 +100,13 @@ Sıcak kâğıt	Warm paper
 Gece mavisi	Midnight blue
 Adaçayı	Sage
 Renk paleti	Colour palette
+Yönetici izni istenirse onaylayın.	Approve the administrator prompt if it appears.
+Office Deployment Tool başlatılamadı.	The Office Deployment Tool could not be started.
+ADK’yı kur (oscdimg)	Install the ADK (oscdimg)
+Windows ADK’nın Deployment Tools bileşenini indirip sessizce kurar.	Downloads and silently installs the Deployment Tools component of the Windows ADK.
+ADK kurulumu	ADK installation
+Windows ADK’nın Deployment Tools bileşeni (ISO için oscdimg) indirilip sessizce kurulacak. Yönetici izni istenebilir. Devam edilsin mi?	The Deployment Tools component of the Windows ADK (oscdimg, needed for the ISO) will be downloaded and installed silently. Administrator permission may be requested. Continue?
+Windows ADK indiriliyor ve kuruluyor… (yönetici izni istenirse onaylayın)	Downloading and installing the Windows ADK… (approve the administrator prompt if it appears)
+ADK kurulumu tamamlandı.	The ADK installation finished.
+Windows ADK kurulamadı (kod %1). Yönetici iznini onayladınız mı?	The Windows ADK could not be installed (code %1). Did you approve the administrator prompt?
+oscdimg hazır	oscdimg ready
