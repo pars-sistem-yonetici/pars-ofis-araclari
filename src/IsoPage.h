@@ -5,6 +5,7 @@
 
 class QComboBox;
 class QLabel;
+class QLineEdit;
 class QPlainTextEdit;
 class QProgressBar;
 class QPushButton;
@@ -60,6 +61,7 @@ private:
     QPushButton *m_cancelSetup = nullptr;
     QPushButton *m_makeIso = nullptr;
     QLabel *m_isoHint = nullptr;
+    QLineEdit *m_isoFolder = nullptr;
     QPushButton *m_installAdk = nullptr;
     bool m_payloadReady = false;   // the ODT download in this session succeeded
     bool m_adkInstalling = false;

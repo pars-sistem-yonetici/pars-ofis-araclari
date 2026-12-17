@@ -64,6 +64,18 @@ OfficeSetup::~OfficeSetup()
     }
 }
 
+void OfficeSetup::setWorkDirectory(const QString &directory)
+{
+    if (m_running || directory.trimmed().isEmpty())
+        return;
+    const QString cleaned = QDir::cleanPath(directory.trimmed());
+    if (cleaned == m_workDir)
+        return;
+    m_workDir = cleaned;
+    m_hasPayload = false;   // a new folder means the old payload no longer applies
+    m_setupPath = m_workDir + u"/setup.exe"_s;
+}
+
 QString OfficeSetup::oscdimgPath() const
 {
     return findOscdimg();

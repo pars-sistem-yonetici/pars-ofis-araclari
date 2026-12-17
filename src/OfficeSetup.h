@@ -19,6 +19,8 @@ public:
     bool isRunning() const { return m_running; }
     bool hasPayload() const { return m_hasPayload; }
     QString workDirectory() const { return m_workDir; }
+    // Where the ODT payload is downloaded (and what the ISO is built from).
+    void setWorkDirectory(const QString &directory);
     QString oscdimgPath() const;
 
     void start(const QString &configurationXml, bool installAfterDownload = false);

@@ -110,3 +110,5 @@ Windows ADK indiriliyor ve kuruluyor… (yönetici izni istenirse onaylayın)	Do
 ADK kurulumu tamamlandı.	The ADK installation finished.
 Windows ADK kurulamadı (kod %1). Yönetici iznini onayladınız mı?	The Windows ADK could not be installed (code %1). Did you approve the administrator prompt?
 oscdimg hazır	oscdimg ready
+ISO kurulum dosyalarının indirileceği klasör	Folder the ISO setup files are downloaded into
+ISO indirme klasörünü seç	Choose the ISO download folder

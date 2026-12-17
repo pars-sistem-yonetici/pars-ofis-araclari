@@ -1,6 +1,7 @@
 #include "IsoPage.h"
 
 #include "Icons.h"
+#include "DownloadManager.h"
 #include "OfficeProducts.h"
 #include "OfficeSetup.h"
 #include "OfficeUtils.h"
@@ -16,6 +17,7 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProcess>
@@ -23,6 +25,7 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollArea>
+#include <QSettings>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QXmlStreamWriter>
@@ -100,6 +103,8 @@ void IsoPage::beginSetup(bool install)
     m_installSetup->setEnabled(false);
     m_cancelSetup->setEnabled(true);
     m_makeIso->setEnabled(false);
+    if (!m_isoFolder->text().trimmed().isEmpty())
+        m_setup->setWorkDirectory(m_isoFolder->text());
     m_setup->start(m_xml->toPlainText(), install);
 }
 
@@ -210,6 +215,33 @@ QWidget *IsoPage::buildSetupCard()
     auto *sub = uiLabel(tr("Seçili ürün ve dil için Microsoft’un ODT aracıyla gerçek indirme. Birkaç GB tutabilir."), "muted");
     sub->setWordWrap(true);
     layout->addWidget(sub);
+
+    auto *folderRow = new QHBoxLayout;
+    folderRow->setSpacing(Metrics::SpaceSm);
+    folderRow->addWidget(uiLabel(tr("İndirme klasörü"), "muted"));
+    m_isoFolder = new QLineEdit(QSettings().value(
+        u"iso/workDirectory"_s,
+        QDir::cleanPath(DownloadManager::downloadDirectory() + u"/OfficeSetup"_s)).toString());
+    m_isoFolder->setReadOnly(true);
+    m_isoFolder->setAccessibleName(tr("ISO kurulum dosyalarının indirileceği klasör"));
+    folderRow->addWidget(m_isoFolder, 1);
+    auto *browseFolder = uiButton(tr("Gözat…"));
+    auto *defaultFolder = uiButton(tr("Varsayılan"));
+    folderRow->addWidget(browseFolder);
+    folderRow->addWidget(defaultFolder);
+    layout->addLayout(folderRow);
+    connect(browseFolder, &QPushButton::clicked, this, [this] {
+        const QString directory = QFileDialog::getExistingDirectory(
+            this, tr("ISO indirme klasörünü seç"), m_isoFolder->text());
+        if (directory.isEmpty())
+            return;
+        m_isoFolder->setText(QDir::cleanPath(directory));
+        QSettings().setValue(u"iso/workDirectory"_s, m_isoFolder->text());
+    });
+    connect(defaultFolder, &QPushButton::clicked, this, [this] {
+        m_isoFolder->setText(QDir::cleanPath(DownloadManager::downloadDirectory() + u"/OfficeSetup"_s));
+        QSettings().remove(u"iso/workDirectory"_s);
+    });
 
     m_progress = new QProgressBar;
     m_progress->setRange(0, 100);
