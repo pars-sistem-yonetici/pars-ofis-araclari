@@ -115,3 +115,20 @@ ISO indirme klasörünü seç	Choose the ISO download folder
 İndirme başarısız (kod %1); yeniden denenecek (%2/3)…	Download failed (code %1); retrying (%2/3)…
 İndir ve ISO oluştur…	Download and create ISO…
 oscdimg kurulu değil. Önce ADK’yı kur düğmesini kullan.	oscdimg is not installed. Use the install-ADK button first.
+Kaldır	Uninstall
+Programı kaldır	Uninstall program
+Bu program için kaldırma bilgisi bulunamadı.	No uninstall information was found for this program.
+%1 bilgisayardan kaldırılsın mı?	Uninstall %1 from this computer?
+%1 kaldırılıyor…	Uninstalling %1…
+%1 kaldırıldı	%1 was uninstalled
+%1 kaldırılamadı (kod %2)	Could not uninstall %1 (code %2)
+Başka bir kurulum veya kaldırma sürüyor	Another install or uninstall is running
+Kalan kayıt ve veriler	Remaining registry entries and data
+Kaldırma sonrası programa ait şu kayıt ve veriler kaldı. Silinecekleri işaretleyin:	The uninstall left these registry entries and data behind. Tick the ones to delete:
+Temizlik	Cleanup
+Kayıt defteri: %1	Registry: %1
+Klasör: %1 (%2 MB)	Folder: %1 (%2 MB)
+Silindi: %1	Deleted: %1
+Silinemedi: %1 (%2)	Could not delete: %1 (%2)
+Temizlik betiği yazılamadı.	Could not write the cleanup script.
+Temizlik çalıştırılamadı (yönetici izni verilmedi?).	Cleanup could not run (administrator permission declined?).

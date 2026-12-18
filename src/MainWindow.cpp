@@ -8,7 +8,9 @@
 #include "DownloadManager.h"
 #include "DownloadRow.h"
 #include "Icons.h"
+#include "InstalledApps.h"
 #include "IsoPage.h"
+#include "Leftovers.h"
 #include "LicensePage.h"
 #include "OfficeProducts.h"
 #include "Program.h"
@@ -109,6 +111,46 @@ QString sha256OfFile(const QString &path)
     if (!hash.addData(&file))
         return {};
     return QString::fromLatin1(hash.result().toHex());
+}
+
+// Lists the leftovers of an uninstalled program with check boxes; returns the
+// ones the user wants removed (empty when cancelled).
+QList<LeftoverItem> askLeftovers(QWidget *parent, const QList<LeftoverItem> &items)
+{
+    QDialog dialog(parent);
+    dialog.setWindowTitle(QCoreApplication::translate("MainWindow", "Kalan kayıt ve veriler"));
+    dialog.resize(680, 380);
+
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *intro = new QLabel(QCoreApplication::translate(
+        "MainWindow", "Kaldırma sonrası programa ait şu kayıt ve veriler kaldı. Silinecekleri işaretleyin:"));
+    intro->setWordWrap(true);
+    layout->addWidget(intro);
+    auto *list = new QListWidget;
+    for (int i = 0; i < items.size(); ++i) {
+        auto *entry = new QListWidgetItem(leftoverDescription(items.at(i)), list);
+        entry->setFlags(entry->flags() | Qt::ItemIsUserCheckable);
+        entry->setCheckState(Qt::Checked);
+        entry->setData(Qt::UserRole, i);
+    }
+    layout->addWidget(list, 1);
+    auto *buttons = new QDialogButtonBox;
+    auto *remove = buttons->addButton(QCoreApplication::translate("MainWindow", "Sil"),
+                                     QDialogButtonBox::DestructiveRole);
+    buttons->addButton(QCoreApplication::translate("MainWindow", "İptal"), QDialogButtonBox::RejectRole);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    QObject::connect(remove, &QPushButton::clicked, &dialog, &QDialog::accept);
+    layout->addWidget(buttons);
+
+    if (dialog.exec() != QDialog::Accepted)
+        return {};
+    QList<LeftoverItem> chosen;
+    for (int row = 0; row < list->count(); ++row) {
+        const QListWidgetItem *entry = list->item(row);
+        if (entry->checkState() == Qt::Checked)
+            chosen.append(items.at(entry->data(Qt::UserRole).toInt()));
+    }
+    return chosen;
 }
 
 } // namespace
@@ -709,6 +751,7 @@ QWidget *MainWindow::buildCatalogPage()
                 m_detail->setDownloadUrl(custom.isEmpty() ? downloadUrlFor(program.id) : custom);
                 m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
                 m_detail->setUpdateAvailable(current.data(ProgramModel::UpdateAvailableRole).toBool());
+                m_detail->setUninstallAvailable(!current.data(ProgramModel::InstalledRole).toString().isEmpty());
                 fadeIn(m_detail);   // the pane's content changes as a whole, so cross-fade it
             });
     connect(m_list, &QListView::activated, this, [this](const QModelIndex &index) {
@@ -756,6 +799,7 @@ QWidget *MainWindow::buildCatalogPage()
     connect(m_detail, &DetailPane::wingetRequested, this, [this](const QString &packageId) {
         installWithWinget({ packageId });
     });
+    connect(m_detail, &DetailPane::uninstallRequested, this, &MainWindow::uninstallProgram);
     connect(m_detail, &DetailPane::downloadRequested, this,
             [this](const QString &id, bool silent) { startDownload(id, silent); });
     connect(m_detail, &DetailPane::siteRequested, this, [this](const QString &url) {
@@ -1103,6 +1147,101 @@ void MainWindow::restoreDownloadSession()
     }
 }
 
+void MainWindow::uninstallProgram(const QString &id)
+{
+    const Program *program = m_model->programById(id);
+    if (!program)
+        return;
+    const QString name = program->name;
+
+    const InstalledAppDetails details = installedProgramDetails(id);
+    QString command = details.quietUninstallString;
+    if (command.isEmpty())
+        command = details.uninstallString;
+    const QString winget = wingetIdFor(id);
+
+    if (command.isEmpty() && winget.isEmpty()) {
+        QMessageBox::information(this, tr("Programı kaldır"),
+                                 tr("Bu program için kaldırma bilgisi bulunamadı."));
+        return;
+    }
+    if (QMessageBox::question(this, tr("Programı kaldır"),
+                              tr("%1 bilgisayardan kaldırılsın mı?").arg(name))
+        != QMessageBox::Yes)
+        return;
+    if (m_installProcess) {
+        statusBar()->showMessage(tr("Başka bir kurulum veya kaldırma sürüyor"), 4000);
+        return;
+    }
+
+    if (command.isEmpty()) {
+        command = u"winget uninstall --id %1 -e --silent"_s.arg(winget);
+    } else if (command.contains(u"msiexec"_s, Qt::CaseInsensitive)) {
+        // The registry usually stores the maintenance command; /X uninstalls
+        // and /qn keeps it silent.
+        command.replace(u"/I"_s, u"/X"_s, Qt::CaseInsensitive);
+        if (!command.contains(u"/q"_s, Qt::CaseInsensitive))
+            command += u" /qn /norestart"_s;
+    }
+
+    // Split into executable and arguments; the executable goes through
+    // ShellExecute (Start-Process -Verb RunAs) so the UAC prompt can appear.
+    QString executable = command;
+    QString arguments;
+    if (command.startsWith(u'"')) {
+        const int end = command.indexOf(u'"', 1);
+        executable = command.mid(1, end - 1);
+        arguments = command.mid(end + 1).trimmed();
+    } else if (const int space = command.indexOf(u' '); space > 0) {
+        executable = command.left(space);
+        arguments = command.mid(space + 1).trimmed();
+    }
+
+    const auto quote = [](QString text) { return text.replace(u"'"_s, u"''"_s); };
+    const QString script =
+        u"$p = Start-Process -FilePath '%1' -ArgumentList '%2' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"_s
+            .arg(quote(executable), quote(arguments));
+    const QByteArray encoded = QByteArray(reinterpret_cast<const char *>(script.utf16()), script.size() * 2).toBase64();
+    const QString installLocation = QFileInfo(executable).absolutePath();
+
+    auto *process = new QProcess(this);
+    m_installProcess = process;   // one install or uninstall at a time
+    connect(process, &QProcess::finished, this,
+            [this, process, id, name, displayName = details.name, vendor = program->vendor,
+             installLocation](int code, QProcess::ExitStatus) {
+        m_installProcess = nullptr;
+        process->deleteLater();
+        m_model->refreshInstalled();
+        updateContentState();
+        const QModelIndex current = m_list->currentIndex();
+        if (current.isValid() && current.data(ProgramModel::IdRole).toString() == id) {
+            const QString installed = current.data(ProgramModel::InstalledRole).toString();
+            m_detail->setInstalledStatus(installed);
+            m_detail->setUpdateAvailable(current.data(ProgramModel::UpdateAvailableRole).toBool());
+            m_detail->setUninstallAvailable(!installed.isEmpty());
+        }
+        if (code == 0) {
+            // Offer to remove what the uninstaller left behind.
+            const QList<LeftoverItem> found = findLeftovers(displayName, vendor, installLocation);
+            if (!found.isEmpty()) {
+                const QList<LeftoverItem> chosen = askLeftovers(this, found);
+                if (!chosen.isEmpty()) {
+                    const QStringList report = removeLeftovers(chosen);
+                    if (!report.isEmpty())
+                        QMessageBox::information(this, tr("Temizlik"), report.join(u'\n'));
+                }
+            }
+        }
+        statusBar()->showMessage(code == 0 ? tr("%1 kaldırıldı").arg(name)
+                                           : tr("%1 kaldırılamadı (kod %2)").arg(name).arg(code),
+                                 8000);
+    });
+    process->start(u"powershell.exe"_s,
+                   { u"-NoProfile"_s, u"-WindowStyle"_s, u"Hidden"_s, u"-EncodedCommand"_s,
+                     QString::fromLatin1(encoded) });
+    statusBar()->showMessage(tr("%1 kaldırılıyor…").arg(name), 5000);
+}
+
 void MainWindow::runSilentInstall(const QString &key, const QString &path)
 {
     const Program *program = m_model->programById(key);
@@ -1168,6 +1307,7 @@ void MainWindow::runSilentInstall(const QString &key, const QString &path)
                 if (current.isValid() && current.data(ProgramModel::IdRole).toString() == key) {
                     m_detail->setInstalledStatus(current.data(ProgramModel::InstalledRole).toString());
                     m_detail->setUpdateAvailable(current.data(ProgramModel::UpdateAvailableRole).toBool());
+                    m_detail->setUninstallAvailable(!current.data(ProgramModel::InstalledRole).toString().isEmpty());
                 }
                 statusBar()->showMessage(tr("%1 kuruldu").arg(name), 6000);
                 if (m_trayIcon)

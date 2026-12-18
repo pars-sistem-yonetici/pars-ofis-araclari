@@ -78,6 +78,7 @@ private:
     void loadRemotePrograms();
     void showCommandPalette();
     void installWithWinget(const QStringList &packageIds, bool silent = false, bool upgrade = false);
+    void uninstallProgram(const QString &id);
     void applyUpdate(const QString &downloadedPath);
     void handleUpdate(const UpdateInfo &info, bool manual);
 

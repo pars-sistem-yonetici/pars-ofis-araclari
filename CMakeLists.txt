@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(ParsOfisAraclari VERSION 1.5.4 LANGUAGES CXX)
+project(ParsOfisAraclari VERSION 1.5.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,7 @@ qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/ProgramModel.h        src/ProgramModel.cpp
     src/ProfileRunner.h       src/ProfileRunner.cpp
     src/InstalledApps.h       src/InstalledApps.cpp
+    src/Leftovers.h           src/Leftovers.cpp
     src/ProgramDelegate.h     src/ProgramDelegate.cpp
     src/DownloadRow.h         src/DownloadRow.cpp
     src/DownloadManager.h     src/DownloadManager.cpp

@@ -21,6 +21,7 @@ public:
     void setDownloadUrl(const QString &url);
     void setInstalledStatus(const QString &status);
     void setUpdateAvailable(bool available);
+    void setUninstallAvailable(bool available);
     void setWingetAvailable(bool available);
     void clear();
 
@@ -33,6 +34,8 @@ signals:
     void officeInstallRequested(const QString &productId, const QString &languageId, bool x64);
     // A winget package was chosen for installation.
     void wingetRequested(const QString &packageId);
+    // The installed program should be removed from the computer.
+    void uninstallRequested(const QString &id);
 
 private:
     void setPill(QLabel *label, const QString &text, const QString &tone);
@@ -57,6 +60,7 @@ private:
     QCheckBox *m_silent = nullptr;
     QPushButton *m_officeOptionsButton = nullptr;
     QPushButton *m_winget = nullptr;
+    QPushButton *m_uninstall = nullptr;
     QPushButton *m_site = nullptr;
     QString m_id;
     QString m_url;
@@ -65,4 +69,5 @@ private:
     QString m_wingetId;
     bool m_wingetAvailable = false;
     bool m_updateAvailable = false;
+    bool m_uninstallAvailable = false;
 };

@@ -11,6 +11,8 @@ struct InstalledEntry
 {
     QString name;
     QString version;
+    QString uninstall;
+    QString quietUninstall;
 };
 
 QList<InstalledEntry> uninstallEntries()
@@ -28,9 +30,11 @@ QList<InstalledEntry> uninstallEntries()
             uninstall.beginGroup(group);
             const QString name = uninstall.value(u"DisplayName"_s).toString();
             const QString version = uninstall.value(u"DisplayVersion"_s).toString();
+            const QString uninstallString = uninstall.value(u"UninstallString"_s).toString();
+            const QString quietUninstallString = uninstall.value(u"QuietUninstallString"_s).toString();
             uninstall.endGroup();
             if (!name.isEmpty())
-                entries.append({ name, version });
+                entries.append({ name, version, uninstallString, quietUninstallString });
         }
     }
 #endif
@@ -136,4 +140,37 @@ QHash<QString, QString> installedProgramVersions()
     }
     addClickToRunEntries(result);
     return result;
+}
+
+InstalledAppDetails installedProgramDetails(const QString &id)
+{
+    InstalledAppDetails details;
+    const auto patterns = namePatterns().constFind(id);
+    if (patterns == namePatterns().cend())
+        return details;
+
+    InstalledEntry best;
+    QVersionNumber bestVersion;
+    for (const InstalledEntry &entry : uninstallEntries()) {
+        bool match = false;
+        for (const QString &needle : patterns.value()) {
+            if (entry.name.contains(needle, Qt::CaseInsensitive)) {
+                match = true;
+                break;
+            }
+        }
+        if (!match)
+            continue;
+        // Same rule as installedProgramVersions(): the newest entry wins.
+        const QVersionNumber candidate = QVersionNumber::fromString(entry.version);
+        if (best.name.isEmpty() || candidate > bestVersion) {
+            best = entry;
+            bestVersion = candidate;
+        }
+    }
+    details.name = best.name;
+    details.version = best.version;
+    details.uninstallString = best.uninstall;
+    details.quietUninstallString = best.quietUninstall;
+    return details;
 }

@@ -192,6 +192,12 @@ DetailPane::DetailPane(QWidget *parent)
     m_winget->setIconSize({ 14, 14 });
     m_winget->setEnabled(false);
     m_winget->hide();
+    m_uninstall = new QPushButton(tr("Kaldır"));
+    m_uninstall->setProperty("variant", u"danger"_s);
+    m_uninstall->setIcon(themedIcon(u"trash"_s));
+    m_uninstall->setIconSize({ 14, 14 });
+    m_uninstall->setEnabled(false);
+    m_uninstall->hide();
     m_site = new QPushButton(tr("Resmi site"));
     m_site->setProperty("variant", u"link"_s);
     m_site->setIcon(themedIcon(u"external"_s));
@@ -209,6 +215,7 @@ DetailPane::DetailPane(QWidget *parent)
     buttonColumn->addLayout(buttons);
     buttonColumn->addWidget(m_officeOptionsButton, 0, Qt::AlignLeft);
     buttonColumn->addWidget(m_winget, 0, Qt::AlignLeft);
+    buttonColumn->addWidget(m_uninstall, 0, Qt::AlignLeft);
     layout->addLayout(buttonColumn);
 
     scroll->setWidget(content);
@@ -235,6 +242,10 @@ DetailPane::DetailPane(QWidget *parent)
         if (!m_wingetId.isEmpty())
             emit wingetRequested(m_wingetId);
     });
+    connect(m_uninstall, &QPushButton::clicked, this, [this] {
+        if (!m_id.isEmpty())
+            emit uninstallRequested(m_id);
+    });
     connect(m_site, &QPushButton::clicked, this, [this] {
         if (!m_url.isEmpty())
             emit siteRequested(m_url);
@@ -247,6 +258,8 @@ void DetailPane::setProgram(const Program &program)
 {
     m_id = program.id;
     m_updateAvailable = false;   // refreshed by setUpdateAvailable() for the selection
+    m_uninstallAvailable = false;
+    m_uninstall->hide();
     m_url = program.site;
     m_officeProductId = officeProductIdForCatalog(program.id);
     const bool microsoft = !m_officeProductId.isEmpty();
@@ -334,6 +347,15 @@ void DetailPane::setUpdateAvailable(bool available)
 {
     m_updateAvailable = available;
     updateDownloadLabel();
+}
+
+void DetailPane::setUninstallAvailable(bool available)
+{
+    m_uninstallAvailable = available;
+    // Office products are managed through the ODT flows, not a registry uninstall.
+    const bool show = available && m_officeProductId.isEmpty();
+    m_uninstall->setVisible(show);
+    m_uninstall->setEnabled(show);
 }
 
 void DetailPane::setWingetAvailable(bool available)
