@@ -1,0 +1,59 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: 'win64_mingw'
+          tools: 'tools_mingw1310,archives=qt.tools.win64_mingw1310'
+          cache: true
+
+      - name: Add MinGW to PATH
+        shell: pwsh
+        run: |
+          $mingw = Join-Path $env:QT_ROOT_DIR '..\..\Tools\mingw1310_64\bin'
+          $mingw = (Resolve-Path $mingw).Path
+          $mingw | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build --parallel
+
+      - name: Smoke test (offscreen snapshot)
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $dir = Join-Path $env:RUNNER_TEMP 'shots'
+          $process = Start-Process -FilePath 'build\ParsOfisAraclari.exe' -ArgumentList '--snapshot', $dir -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "snapshot exited with $($process.ExitCode)" }
+          $count = (Get-ChildItem $dir -Filter *.png).Count
+          if ($count -ne 12) { throw "expected 12 snapshots, got $count" }
+          Write-Host "12 snapshots written to $dir"
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: ignore
