@@ -4,6 +4,7 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QVersionNumber>
 
 // One catalog entry. This is plain data: it lives in ProgramModel, never in a
 // widget, and every view reads it through model roles.
@@ -30,6 +31,19 @@ struct Program
 
     bool operator==(const Program &other) const { return id == other.id; }
 };
+
+// True when the installed build is older than the catalog version. Year-like
+// catalog versions ("2019") are product names, not versions, so they are never
+// compared. Kept free-standing so it can be tested without the model.
+inline bool updateAvailableFor(const QString &installedVersion, const QString &catalogVersion)
+{
+    if (installedVersion.isEmpty())
+        return false;
+    const QVersionNumber installed = QVersionNumber::fromString(installedVersion);
+    const QVersionNumber catalog = QVersionNumber::fromString(catalogVersion);
+    return !installed.isNull() && !catalog.isNull()
+        && catalog.segmentCount() >= 2 && installed < catalog;
+}
 
 QString categoryLabel(Program::Category category);
 QString licenseLabel(Program::License license);

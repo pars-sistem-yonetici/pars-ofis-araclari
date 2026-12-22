@@ -5,8 +5,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # 6.5 is the floor: QStyleHints::colorScheme() arrived there.
-find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg Concurrent Network)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg Concurrent Network Test)
 qt_standard_project_setup()   # AUTOMOC/AUTOUIC, GNUInstallDirs, sane RPATH
+enable_testing()
 
 qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/main.cpp
@@ -138,6 +139,25 @@ if(MSVC)
 else()
     target_compile_options(ParsOfisAraclari PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+# Unit tests: each target links only the code it exercises, so a test can run
+# without the whole application (and in CI without a display).
+qt_add_executable(tst_program tests/tst_program.cpp)
+target_include_directories(tst_program PRIVATE src)
+target_link_libraries(tst_program PRIVATE Qt6::Test)
+add_test(NAME program COMMAND tst_program)
+
+qt_add_executable(tst_updatechecker tests/tst_updatechecker.cpp
+    src/UpdateChecker.cpp src/UpdateChecker.h)
+target_include_directories(tst_updatechecker PRIVATE src)
+target_link_libraries(tst_updatechecker PRIVATE Qt6::Test Qt6::Network)
+add_test(NAME updatechecker COMMAND tst_updatechecker)
+
+qt_add_executable(tst_leftovers tests/tst_leftovers.cpp
+    src/Leftovers.cpp src/Leftovers.h)
+target_include_directories(tst_leftovers PRIVATE src)
+target_link_libraries(tst_leftovers PRIVATE Qt6::Test)
+add_test(NAME leftovers COMMAND tst_leftovers)
 
 # `cmake --install build --prefix dist` produces a self-contained app:
 # windeployqt / macdeployqt / the generic Linux deployer run from this script.

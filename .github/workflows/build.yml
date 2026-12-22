@@ -32,6 +32,10 @@ jobs:
         shell: pwsh
         run: cmake --build build --parallel
 
+      - name: Unit tests
+        shell: pwsh
+        run: ctest --test-dir build --output-on-failure
+
       - name: Smoke test (offscreen snapshot)
         shell: pwsh
         run: |

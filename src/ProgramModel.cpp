@@ -526,15 +526,7 @@ bool ProgramModel::hasUpdate(const Program &program) const
 {
     if (!m_installed.contains(program.id))
         return false;
-    const QString installed = m_installed.value(program.id);
-    if (installed.isEmpty())
-        return false;
-    const QVersionNumber installedVersion = QVersionNumber::fromString(installed);
-    const QVersionNumber catalogVersion = QVersionNumber::fromString(program.version);
-    // Year-like catalog versions ("2019") are product names, not versions,
-    // so they are never compared with the installed build number.
-    return !installedVersion.isNull() && !catalogVersion.isNull()
-        && catalogVersion.segmentCount() >= 2 && installedVersion < catalogVersion;
+    return updateAvailableFor(m_installed.value(program.id), program.version);
 }
 
 const Program &ProgramModel::programAt(int row) const

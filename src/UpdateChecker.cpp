@@ -65,19 +65,24 @@ void UpdateChecker::check()
                     break;
             }
 
-            const QVersionNumber current = QVersionNumber::fromString(QCoreApplication::applicationVersion());
-            const QVersionNumber latest = QVersionNumber::fromString(info.version);
-            if (latest.isNull())
-                info.status = UpdateInfo::Status::Failed;
-            else if (info.setupUrl.isEmpty() && info.portableUrl.isEmpty())
-                info.status = UpdateInfo::Status::NoPackage;
-            else if (latest > current)
-                info.status = UpdateInfo::Status::Available;
-            else
-                info.status = UpdateInfo::Status::UpToDate;
-        }
+            info.status = statusForVersion(QCoreApplication::applicationVersion(), info.version,
+                                           !info.setupUrl.isEmpty(), !info.portableUrl.isEmpty());        }
         reply->deleteLater();
         manager->deleteLater();
         emit finished(info);
     });
+}
+
+UpdateInfo::Status UpdateChecker::statusForVersion(const QString &current, const QString &latest,
+                                                   bool hasSetup, bool hasPortable)
+{
+    const QVersionNumber currentVersion = QVersionNumber::fromString(current);
+    const QVersionNumber latestVersion = QVersionNumber::fromString(latest);
+    if (latestVersion.isNull())
+        return UpdateInfo::Status::Failed;
+    if (!hasSetup && !hasPortable)
+        return UpdateInfo::Status::NoPackage;
+    if (latestVersion > currentVersion)
+        return UpdateInfo::Status::Available;
+    return UpdateInfo::Status::UpToDate;
 }
