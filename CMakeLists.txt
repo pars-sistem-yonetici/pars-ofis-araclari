@@ -159,6 +159,33 @@ target_include_directories(tst_leftovers PRIVATE src)
 target_link_libraries(tst_leftovers PRIVATE Qt6::Test)
 add_test(NAME leftovers COMMAND tst_leftovers)
 
+qt_add_executable(tst_installerargs tests/tst_installerargs.cpp
+    src/InstallerArgs.cpp src/InstallerArgs.h)
+target_include_directories(tst_installerargs PRIVATE src)
+target_link_libraries(tst_installerargs PRIVATE Qt6::Test)
+add_test(NAME installerargs COMMAND tst_installerargs)
+
+qt_add_executable(tst_fileverify tests/tst_fileverify.cpp
+    src/FileVerify.cpp src/FileVerify.h)
+target_include_directories(tst_fileverify PRIVATE src)
+target_link_libraries(tst_fileverify PRIVATE Qt6::Test)
+if(WIN32)
+    target_link_libraries(tst_fileverify PRIVATE wintrust crypt32)
+endif()
+add_test(NAME fileverify COMMAND tst_fileverify)
+
+qt_add_executable(tst_officeutils tests/tst_officeutils.cpp
+    src/OfficeUtils.cpp src/OfficeUtils.h)
+target_include_directories(tst_officeutils PRIVATE src)
+target_link_libraries(tst_officeutils PRIVATE Qt6::Test)
+add_test(NAME officeutils COMMAND tst_officeutils)
+
+qt_add_executable(tst_downloadmanager tests/tst_downloadmanager.cpp
+    src/DownloadManager.cpp src/DownloadManager.h)
+target_include_directories(tst_downloadmanager PRIVATE src)
+target_link_libraries(tst_downloadmanager PRIVATE Qt6::Test Qt6::Network Qt6::Gui)
+add_test(NAME downloadmanager COMMAND tst_downloadmanager)
+
 # `cmake --install build --prefix dist` produces a self-contained app:
 # windeployqt / macdeployqt / the generic Linux deployer run from this script.
 install(TARGETS ParsOfisAraclari
