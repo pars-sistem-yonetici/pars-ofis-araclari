@@ -22,7 +22,7 @@ Theme::Tokens lightTokens()
     t.borderStrong = QColor(0x85826F);
     t.text = QColor(0x1C232E);
     t.textMuted = QColor(0x5C6370);
-    t.textDisabled = QColor(0x9CA1A8);
+    t.textDisabled = QColor(0x878C93);
     t.accent = QColor(0x24417F);
     t.accentHover = QColor(0x1B3264);
     t.accentPressed = QColor(0x152649);
@@ -48,10 +48,10 @@ Theme::Tokens darkTokens()
     t.surfaceAlt = QColor(0x22262D);
     t.surfaceRaised = QColor(0x1E2228);
     t.border = QColor(0x2A2F37);
-    t.borderStrong = QColor(0x5C6470);
+    t.borderStrong = QColor(0x6E7684);
     t.text = QColor(0xE9E7E1);
     t.textMuted = QColor(0x9AA0AA);
-    t.textDisabled = QColor(0x5F6670);
+    t.textDisabled = QColor(0x6A717C);
     t.accent = QColor(0x8FA8F0);
     t.accentHover = QColor(0xA9BDF6);
     t.accentPressed = QColor(0x728ACA);
@@ -85,7 +85,7 @@ Theme::Tokens tinted(Theme::Tokens t, Theme::Palette palette, bool dark)
             t.bg = QColor(0x0C1017); t.chrome = QColor(0x0F141C);
             t.surface = QColor(0x131A24); t.surfaceAlt = QColor(0x1C2431);
             t.surfaceRaised = QColor(0x17202C); t.border = QColor(0x263041);
-            t.borderStrong = QColor(0x566178);
+            t.borderStrong = QColor(0x6A7588);
             t.accent = QColor(0x8FA8F0); t.accentHover = QColor(0xA9BDF6);
             t.accentPressed = QColor(0x728ACA); t.accentText = QColor(0xA9BDF6);
             t.accentSoft = QColor(0x1D2A45);
@@ -104,7 +104,7 @@ Theme::Tokens tinted(Theme::Tokens t, Theme::Palette palette, bool dark)
             t.bg = QColor(0x0E1310); t.chrome = QColor(0x111711);
             t.surface = QColor(0x151C17); t.surfaceAlt = QColor(0x1F2921);
             t.surfaceRaised = QColor(0x19221B); t.border = QColor(0x28342A);
-            t.borderStrong = QColor(0x59685B);
+            t.borderStrong = QColor(0x6C7A6E);
             t.accent = QColor(0x8FC7A4); t.accentHover = QColor(0xA9D8B9);
             t.accentPressed = QColor(0x74AE8A); t.accentText = QColor(0xA9D8B9);
             t.accentSoft = QColor(0x213328);

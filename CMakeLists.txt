@@ -186,6 +186,12 @@ target_include_directories(tst_downloadmanager PRIVATE src)
 target_link_libraries(tst_downloadmanager PRIVATE Qt6::Test Qt6::Network Qt6::Gui)
 add_test(NAME downloadmanager COMMAND tst_downloadmanager)
 
+qt_add_executable(tst_theme tests/tst_theme.cpp
+    src/Theme.cpp src/Theme.h)
+target_include_directories(tst_theme PRIVATE src)
+target_link_libraries(tst_theme PRIVATE Qt6::Test Qt6::Widgets)
+add_test(NAME theme COMMAND tst_theme)
+
 # `cmake --install build --prefix dist` produces a self-contained app:
 # windeployqt / macdeployqt / the generic Linux deployer run from this script.
 install(TARGETS ParsOfisAraclari
