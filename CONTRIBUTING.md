@@ -32,8 +32,8 @@ QT_QPA_PLATFORM=offscreen ./build/ParsOfisAraclari.exe --snapshot shots
 
 ## Sürüm yayınlama
 
-1. Sürümü birlikte güncelleyin: `CMakeLists.txt` (`project(... VERSION ...)`), `src/main.cpp`
-   (`setApplicationVersion`), `packaging/installer.iss` (`AppVersion`) ve README'deki paket adları.
+1. Sürümü güncelleyin: `CMakeLists.txt` (`project(... VERSION ...)`) - C++ kodu ve exe sürüm bilgisi
+   buradan üretilir; `packaging/installer.iss` (`AppVersion`) ve README'deki paket adları ayrıca elle güncellenir.
 2. Derleyin, `deploy` klasörünü `windeployqt` ile hazırlayın.
 3. Setup: `iscc /DPayloadDir="<dağıtım>" /DOutputDir="<çıktı>" packaging/installer.iss`
 4. Portable: dağıtım klasörünü `Pars-Ofis-Araclari-Portable-<sürüm>.zip` olarak sıkıştırın.

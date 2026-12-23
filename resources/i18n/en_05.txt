@@ -132,3 +132,31 @@ Silindi: %1	Deleted: %1
 Silinemedi: %1 (%2)	Could not delete: %1 (%2)
 Temizlik betiği yazılamadı.	Could not write the cleanup script.
 Temizlik çalıştırılamadı (yönetici izni verilmedi?).	Cleanup could not run (administrator permission declined?).
+    başarısız: %1	    failed: %1
+    tamam	    done
+%1 için doğrudan indirme bağlantısı yok; winget anahtarını kullanın.	No direct download link for %1; use the winget key.
+Katalogda bulunamadı: %1	Not found in the catalog: %1
+Office yapılandırması okunamadı: %1	Could not read the Office configuration: %1
+Profil hatalarla bitti (çıkış kodu %1).	Profile finished with errors (exit code %1).
+Profil tamamlandı.	Profile completed.
+Profil çalışıyor: %1 adım	Running profile: %1 steps
+[%1/%2] Office yapılandırması: %3	[%1/%2] Office configuration: %3
+[%1/%2] winget ile kur: %3	[%1/%2] Installing with winget: %3
+[%1/%2] İndir: %3	[%1/%2] Download: %3
+winget bulunamadı.	winget was not found.
+winget çıkış kodu %1: %2	winget exit code %1: %2
+Tanılama bilgisini dışa aktar	Export diagnostics
+Sürüm, sistem, ayarlar ve kurulu program bilgilerini tek bir metin dosyasına yazar.	Writes the version, system, settings and installed program information into one text file.
+Tanılama raporunu kaydet	Save the diagnostics report
+Metin dosyası (*.txt)	Text file (*.txt)
+tanılama raporu	diagnostics report
+Tarih	Date
+İşletim sistemi	Operating system
+palet	palette
+dil	language
+var	var
+yok	none
+(gizlendi)	(hidden)
+Kurulu program sürümleri	Installed program versions
+Tanılama	Diagnostics
+Tanılama raporu kaydedildi: %1	Diagnostics report saved: %1

@@ -12,7 +12,7 @@
 
 #define AppName "Pars Ofis Araçları"
 #ifndef AppVersion
-  #define AppVersion "1.5.5"
+  #define AppVersion "1.5.6"
 #endif
 #define AppPublisher "pars-sistem-yonetici"
 #define AppExe "ParsOfisAraclari.exe"

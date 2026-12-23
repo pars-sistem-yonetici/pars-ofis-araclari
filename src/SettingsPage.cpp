@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -31,10 +32,13 @@
 #include <QScrollArea>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QTextStream>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QVersionNumber>
+
+#include "InstalledApps.h"
 
 using namespace Qt::StringLiterals;
 
@@ -338,12 +342,17 @@ SettingsPage::SettingsPage(QWidget *parent)
     appActions->setSpacing(Metrics::SpaceSm);
     auto *about = uiButton(tr("Hakkında"));
     about->setIcon(themedIcon(u"file"_s));
+    auto *diagnostics = uiButton(tr("Tanılama bilgisini dışa aktar"));
+    diagnostics->setIcon(themedIcon(u"download"_s));
+    diagnostics->setToolTip(tr("Sürüm, sistem, ayarlar ve kurulu program bilgilerini tek bir metin dosyasına yazar."));
     auto *quit = uiButton(tr("Uygulamadan çık"));
     quit->setIcon(themedIcon(u"close"_s));
+    appActions->addWidget(diagnostics);
     appActions->addWidget(about);
     appActions->addWidget(quit);
     appActions->addStretch(1);
     appLayout->addLayout(appActions);
+    connect(diagnostics, &QPushButton::clicked, this, &SettingsPage::exportDiagnostics);
     connect(about, &QPushButton::clicked, this, [this] {
         QMessageBox::about(this, tr("Pars Ofis Araçları"),
                            tr("<b>Pars Ofis Araçları</b><br>"
@@ -433,4 +442,62 @@ SettingsPage::SettingsPage(QWidget *parent)
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidget(content);
     outer->addWidget(scroll, 1);
+}
+
+// One text file with everything a bug report needs: versions, system,
+// settings (secrets redacted), installed programs and recent downloads.
+void SettingsPage::exportDiagnostics()
+{
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Tanılama raporunu kaydet"),
+        QDir::homePath() + u"/Pars-Ofis-tanilama.txt"_s, tr("Metin dosyası (*.txt)"));
+    if (path.isEmpty())
+        return;
+
+    QString report;
+    QTextStream out(&report);
+    out << "Pars Ofis Araçları - " << tr("tanılama raporu") << "\n";
+    out << tr("Tarih") << ": " << QDateTime::currentDateTime().toString(Qt::ISODate) << "\n";
+    out << tr("Sürüm") << ": " << QCoreApplication::applicationVersion() << "\n";
+    out << "Qt: " << qVersion() << "\n";
+    out << tr("İşletim sistemi") << ": " << QSysInfo::prettyProductName()
+        << " (" << QSysInfo::currentCpuArchitecture() << ")\n";
+    const QSettings settings;
+    out << tr("Tema") << ": " << settings.value(u"appearance/mode"_s, 0).toString()
+        << ", " << tr("palet") << ": " << settings.value(u"appearance/palette"_s, 0).toString()
+        << ", " << tr("dil") << ": " << settings.value(u"appearance/language"_s, u"tr"_s).toString() << "\n";
+    out << tr("İndirme klasörü") << ": " << QDir::toNativeSeparators(DownloadManager::downloadDirectory()) << "\n";
+    out << "winget: " << (QStandardPaths::findExecutable(u"winget.exe"_s).isEmpty() ? tr("yok") : tr("var")) << "\n";
+
+    out << "\n--- " << tr("Ayarlar") << " ---\n";
+    for (const QString &key : settings.allKeys()) {
+        QString value = settings.value(key).toString();
+        // The proxy value can carry credentials.
+        if (key.contains(u"proxy"_s) && !value.isEmpty())
+            value = tr("(gizlendi)");
+        out << key << " = " << value << "\n";
+    }
+
+    out << "\n--- " << tr("Kurulu program sürümleri") << " ---\n";
+    const QHash<QString, QString> installed = installedProgramVersions();
+    for (auto it = installed.cbegin(); it != installed.cend(); ++it)
+        out << it.key() << " = " << (it.value().isEmpty() ? tr("bilinmiyor") : it.value()) << "\n";
+
+    out << "\n--- " << tr("Son indirmeler") << " ---\n";
+    const QJsonArray history = QJsonDocument::fromJson(
+        settings.value(u"downloads/history"_s).toString().toUtf8()).array();
+    for (const QJsonValue &value : history) {
+        const QJsonObject entry = value.toObject();
+        out << entry.value(u"date"_s).toString() << "  " << entry.value(u"name"_s).toString()
+            << "  " << entry.value(u"path"_s).toString() << "\n";
+    }
+    out.flush();
+
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, tr("Tanılama"), tr("Dosya yazılamadı: %1").arg(file.errorString()));
+        return;
+    }
+    file.write(report.toUtf8());
+    emit statusMessage(tr("Tanılama raporu kaydedildi: %1").arg(QDir::toNativeSeparators(path)));
 }

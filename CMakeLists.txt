@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(ParsOfisAraclari VERSION 1.5.5 LANGUAGES CXX)
+project(ParsOfisAraclari VERSION 1.5.6 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,6 +8,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg Concurrent Network Test)
 qt_standard_project_setup()   # AUTOMOC/AUTOUIC, GNUInstallDirs, sane RPATH
 enable_testing()
+
+# One source for the version number: the C++ code reads the generated header,
+# the Windows resource gets it through app.rc.in.
+configure_file(src/version.h.in ${CMAKE_CURRENT_BINARY_DIR}/src/version.h @ONLY)
 
 qt_add_executable(ParsOfisAraclari WIN32 MACOSX_BUNDLE
     src/main.cpp
@@ -127,7 +131,7 @@ if(WIN32)
     target_link_libraries(ParsOfisAraclari PRIVATE wintrust crypt32)
 endif()
 
-target_include_directories(ParsOfisAraclari PRIVATE src)
+target_include_directories(ParsOfisAraclari PRIVATE src ${CMAKE_CURRENT_BINARY_DIR}/src)
 target_link_libraries(ParsOfisAraclari PRIVATE Qt6::Widgets Qt6::Svg Qt6::Concurrent Qt6::Network)
 target_compile_definitions(ParsOfisAraclari PRIVATE
     QT_NO_CAST_FROM_ASCII          # every user-visible string goes through tr() or u"..."_s

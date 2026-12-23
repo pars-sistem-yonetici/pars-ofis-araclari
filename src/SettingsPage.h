@@ -23,4 +23,5 @@ signals:
 private:
     QComboBox *m_theme = nullptr;
     QComboBox *m_palette = nullptr;
+    void exportDiagnostics();
 };

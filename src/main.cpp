@@ -4,6 +4,7 @@
 #include "Snapshot.h"
 #include "Theme.h"
 #include "Translations.h"
+#include "version.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -23,7 +24,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(u"Pars"_s);          // QSettings location
     QCoreApplication::setApplicationName(u"Pars Ofis Araçları"_s);
-    QCoreApplication::setApplicationVersion(u"1.5.5"_s);
+    QCoreApplication::setApplicationVersion(QString::fromLatin1(PARS_VERSION));
 
     // Fusion paints the same on every platform and honours QPalette fully,
     // which makes it the right base for a custom theme. Set it before any widget exists.
