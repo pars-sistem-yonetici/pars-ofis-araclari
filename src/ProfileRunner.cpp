@@ -240,9 +240,19 @@ void ProfileRunner::startWinget(const Step &step)
         arguments->flags |= CREATE_NO_WINDOW;
     });
 #endif
-    connect(m_process, &QProcess::finished, this, [this](int code, QProcess::ExitStatus) {
-        const QString output = QString::fromLocal8Bit(m_process->readAll()).trimmed();
-        m_process->deleteLater();
+    connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        if (m_process) {
+            m_process->deleteLater();
+            m_process = nullptr;
+        }
+        finishStep(false, tr("winget başlatılamadı."));
+    });
+    connect(m_process, &QProcess::finished, this, [this, process = m_process](int code, QProcess::ExitStatus) {
+        const QString output = process ? QString::fromLocal8Bit(process->readAll()).trimmed() : QString();
+        if (process)
+            process->deleteLater();
         m_process = nullptr;
         if (code == 0) {
             finishStep(true, {});

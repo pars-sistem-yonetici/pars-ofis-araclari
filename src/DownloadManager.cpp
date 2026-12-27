@@ -391,6 +391,8 @@ void DownloadManager::pauseAll()
 {
     const QStringList keys = m_jobs.keys();
     for (const QString &key : keys) {
+        if (!m_jobs.contains(key))
+            continue;
         const State state = m_jobs.value(key).state;
         if (state == State::Running || state == State::Queued)
             pause(key);
@@ -401,6 +403,8 @@ void DownloadManager::resumeAll()
 {
     const QStringList keys = m_jobs.keys();
     for (const QString &key : keys) {
+        if (!m_jobs.contains(key))
+            continue;
         if (m_jobs.value(key).state == State::Paused)
             resume(key);
     }

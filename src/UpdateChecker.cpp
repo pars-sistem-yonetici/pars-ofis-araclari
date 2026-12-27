@@ -66,7 +66,10 @@ void UpdateChecker::check()
             }
 
             info.status = statusForVersion(QCoreApplication::applicationVersion(), info.version,
-                                           !info.setupUrl.isEmpty(), !info.portableUrl.isEmpty());        }
+                                           !info.setupUrl.isEmpty(), !info.portableUrl.isEmpty());
+            if (info.status == UpdateInfo::Status::Failed && info.error.isEmpty())
+                info.error = tr("Sürüm bilgisi okunamadı.");
+        }
         reply->deleteLater();
         manager->deleteLater();
         emit finished(info);

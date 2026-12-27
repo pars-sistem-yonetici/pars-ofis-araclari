@@ -342,5 +342,11 @@ void ToolsPage::convertDocuments()
     connect(process, &QProcess::finished, this, [startNext](int, QProcess::ExitStatus) {
         startNext();
     });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        m_convertLog->appendPlainText(tr("Dönüştürme başlatılamadı."));
+        m_convertButton->setEnabled(true);
+    });
     startNext();
 }

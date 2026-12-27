@@ -1192,9 +1192,35 @@ void MainWindow::uninstallProgram(const QString &id)
         const int end = command.indexOf(u'"', 1);
         executable = command.mid(1, end - 1);
         arguments = command.mid(end + 1).trimmed();
-    } else if (const int space = command.indexOf(u' '); space > 0) {
-        executable = command.left(space);
-        arguments = command.mid(space + 1).trimmed();
+    } else {
+        // Unquoted paths may contain spaces ("C:\Program Files\...\uninst.exe /S").
+        // Walk forward until the accumulated prefix is an existing file; fall back
+        // to the first token when nothing matches.
+        int pos = 0;
+        bool resolved = false;
+        while (true) {
+            const int nextSpace = command.indexOf(u' ', pos);
+            if (nextSpace < 0) {
+                executable = command;
+                arguments.clear();
+                break;
+            }
+            const QString candidate = command.left(nextSpace);
+            if (QFileInfo(candidate).isFile()) {
+                executable = candidate;
+                arguments = command.mid(nextSpace + 1).trimmed();
+                resolved = true;
+                break;
+            }
+            pos = nextSpace + 1;
+            if (pos >= command.size()) {
+                const int sp = command.indexOf(u' ');
+                executable = command.left(sp);
+                arguments = command.mid(sp + 1).trimmed();
+                break;
+            }
+        }
+        Q_UNUSED(resolved)
     }
 
     const auto quote = [](QString text) { return text.replace(u"'"_s, u"''"_s); };
@@ -1202,7 +1228,8 @@ void MainWindow::uninstallProgram(const QString &id)
         u"$p = Start-Process -FilePath '%1' -ArgumentList '%2' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"_s
             .arg(quote(executable), quote(arguments));
     const QByteArray encoded = QByteArray(reinterpret_cast<const char *>(script.utf16()), script.size() * 2).toBase64();
-    const QString installLocation = QFileInfo(executable).absolutePath();
+    const QString installLocation = QFileInfo(executable).isFile()
+        ? QFileInfo(executable).absolutePath() : QString();
 
     auto *process = new QProcess(this);
     m_installProcess = process;   // one install or uninstall at a time
@@ -1643,6 +1670,15 @@ void MainWindow::installWithWinget(const QStringList &packageIds, bool silent, b
         process->start(u"winget.exe"_s, args);
     };
 
+    connect(process, &QProcess::errorOccurred, dialog, [process, log, cancel, closeButton, remaining](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        process->setProperty("cancelled", true);
+        remaining->clear();
+        log->appendPlainText(tr("winget başlatılamadı."));
+        cancel->setEnabled(false);
+        closeButton->setEnabled(true);
+    });
     connect(process, &QProcess::readyRead, dialog, [process, log] {
         const QString text = QString::fromLocal8Bit(process->readAll()).trimmed();
         if (!text.isEmpty())

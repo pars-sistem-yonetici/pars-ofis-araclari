@@ -220,6 +220,13 @@ void OfficeSetup::runDownload()
     m_process = process;
     process->setWorkingDirectory(m_workDir);
     process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        m_process = nullptr;
+        process->deleteLater();
+        finish(false, tr("Office indirmesi başlatılamadı."));
+    });
 
     // ODT shows no percentage of its own when its UI is off, so the on-disk
     // size of the payload is the progress source.
@@ -298,6 +305,13 @@ void OfficeSetup::runInstall()
         finish(code == 0, code == 0 ? tr("Office kurulumu tamamlandı")
                                     : tr("Office kurulumu başarısız oldu (kod %1)").arg(code));
     });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        m_process = nullptr;
+        process->deleteLater();
+        finish(false, tr("Office kurulumu başlatılamadı."));
+    });
     process->start(m_setupPath, { u"/configure"_s, m_configPath });
 }
 
@@ -343,6 +357,12 @@ bool OfficeSetup::createIso(const QString &isoPath)
 
     auto *process = new QProcess(this);
     process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        emit isoFinished(false, tr("ISO oluşturulamadı."));
+        process->deleteLater();
+    });
     connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus) {
         emit isoFinished(code == 0,
                          code == 0 ? tr("ISO oluşturuldu") : tr("ISO oluşturulamadı (kod %1)").arg(code));
